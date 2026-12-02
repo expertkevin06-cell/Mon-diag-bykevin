@@ -1,0 +1,64 @@
+{
+  "version": "1.0.0",
+  "engines": {
+    "peugeot": {
+      "208": [
+        {
+          "name": "1.2 PureTech 82",
+          "fuel": "Essence",
+          "code": "EB2",
+          "displacement": 1199,
+          "power": 82,
+          "torque": 205,
+          "years": [2012, 2026],
+          "transmission": ["Manuelle 5", "Automatique EAT6"],
+          "issues": ["courroie_huile", "bobines", "bougies"]
+        },
+        {
+          "name": "1.2 PureTech 110",
+          "fuel": "Essence",
+          "code": "EB2ADTD",
+          "displacement": 1199,
+          "power": 110,
+          "torque": 205,
+          "years": [2012, 2026],
+          "transmission": ["Manuelle 6", "Automatique EAT6"],
+          "issues": ["courroie_huile", "bobines", "turbo"]
+        },
+        {
+          "name": "1.2 PureTech 130",
+          "fuel": "Essence",
+          "code": "EB2ADTX",
+          "displacement": 1199,
+          "power": 130,
+          "torque": 230,
+          "years": [2012, 2026],
+          "transmission": ["Manuelle 6", "Automatique EAT8"],
+          "issues": ["courroie_huile", "bobines", "turbo"]
+        },
+        {
+          "name": "1.5 BlueHDi 100",
+          "fuel": "Diesel",
+          "code": "DV5RC",
+          "displacement": 1499,
+          "power": 100,
+          "torque": 250,
+          "years": [2018, 2026],
+          "transmission": ["Manuelle 6"],
+          "issues": ["adblue", "fap", "turbo"]
+        },
+        {
+          "name": "Électrique 136 ch",
+          "fuel": "Électrique",
+          "code": "EV136",
+          "displacement": 0,
+          "power": 136,
+          "torque": 260,
+          "years": [2019, 2026],
+          "transmission": ["Automatique 1"],
+          "issues": ["batterie", "charge"]
+        }
+      ]
+    }
+  }
+}
