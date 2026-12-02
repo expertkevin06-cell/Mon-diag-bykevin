@@ -1,0 +1,9 @@
+{
+  "id": "F008",
+  "name": "Turbo défaillant (2.0 TDI)",
+  "severity": "Élevée",
+  "symptoms": ["Perte puissance", "Sifflement", "Fumée bleue"],
+  "causes": ["Géométrie variable grippée"],
+  "solutions": ["Remplacement turbo", "Vidange huile"],
+  "cost_range": [1000, 3000]
+}
