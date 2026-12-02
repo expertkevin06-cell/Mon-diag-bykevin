@@ -1,99 +1,46 @@
-// ============================================================
-// MON DIAG — MegaMemory : stockage local persistant haute capacité
-//  • IndexedDB (méga-mémoire, plusieurs Mo) avec repli localStorage chunké
-//  • Sert de BASE LOCALE hors-ligne (180 marques) + cache de la base distante
-// ============================================================
 (function (global) {
   "use strict";
-  const DB_NAME = "mondiag_megamemory";
-  const STORE = "kv";
-  const LS_PREFIX = "mondiag_mm_";
-  let dbPromise = null;
-
+  const DB_NAME = "mondiag_megamemory", STORE = "kv", LS = "mondiag_mm_";
+  let dbp = null;
   function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      if (!("indexedDB" in window)) return reject(new Error("IndexedDB indisponible"));
-      const req = indexedDB.open(DB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const d = req.result;
-        if (!d.objectStoreNames.contains(STORE)) d.createObjectStore(STORE);
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error);
+    if (dbp) return dbp;
+    dbp = new Promise((res, rej) => {
+      if (!("indexedDB" in window)) return rej(new Error("IndexedDB indisponible"));
+      const r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains(STORE)) r.result.createObjectStore(STORE); };
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
     });
-    return dbPromise;
+    return dbp;
   }
+  function lsSet(k, v) { const s = JSON.stringify(v), C = 100000, n = Math.ceil(s.length / C);
+    for (let i = 0; i < n; i++) localStorage.setItem(LS + k + "_" + i, s.slice(i * C, (i + 1) * C));
+    localStorage.setItem(LS + k + "_n", String(n)); }
+  function lsGet(k) { const n = parseInt(localStorage.getItem(LS + k + "_n") || "0", 10); if (!n) return null;
+    let s = ""; for (let i = 0; i < n; i++) { const c = localStorage.getItem(LS + k + "_" + i); if (c == null) return null; s += c; }
+    try { return JSON.parse(s); } catch (e) { return null; } }
+  async function MM_set(k, v) { try { const d = await openDB(); await new Promise((res, rej) => { const t = d.transaction(STORE, "readwrite"); t.objectStore(STORE).put(v, k); t.oncomplete = res; t.onerror = () => rej(t.error); }); return true; } catch (e) { try { lsSet(k, v); return true; } catch (e2) { return false; } } }
+  async function MM_get(k) { try { const d = await openDB(); return await new Promise((res, rej) => { const t = d.transaction(STORE, "readonly"); const r = t.objectStore(STORE).get(k); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); } catch (e) { return lsGet(k); } }
+  async function MM_del(k) { try { const d = await openDB(); await new Promise(res => { const t = d.transaction(STORE, "readwrite"); t.objectStore(STORE).delete(k); t.oncomplete = res; }); } catch (e) {}
+    for (let i = 0; i < 60; i++) localStorage.removeItem(LS + k + "_" + i); localStorage.removeItem(LS + k + "_n"); }
 
-  // ---- repli localStorage chunké (si IndexedDB absent) ----
-  function lsSet(key, val) {
-    const str = JSON.stringify(val);
-    const CH = 100000;
-    localStorage.removeItem(key);
-    const n = Math.ceil(str.length / CH);
-    for (let i = 0; i < n; i++) localStorage.setItem(LS_PREFIX + key + "_" + i, str.slice(i * CH, (i + 1) * CH));
-    localStorage.setItem(LS_PREFIX + key + "_n", String(n));
-  }
-  function lsGet(key) {
-    const n = parseInt(localStorage.getItem(LS_PREFIX + key + "_n") || "0", 10);
-    if (!n) return null;
-    let str = "";
-    for (let i = 0; i < n; i++) { const c = localStorage.getItem(LS_PREFIX + key + "_" + i); if (c == null) return null; str += c; }
-    try { return JSON.parse(str); } catch (e) { return null; }
-  }
-
-  async function MM_set(key, val) {
-    try { const d = await openDB(); await new Promise((res, rej) => { const tx = d.transaction(STORE, "readwrite"); tx.objectStore(STORE).put(val, key); tx.oncomplete = res; tx.onerror = () => rej(tx.error); }); return true; }
-    catch (e) { try { lsSet(key, val); return true; } catch (e2) { return false; } }
-  }
-  async function MM_get(key) {
-    try { const d = await openDB(); return await new Promise((res, rej) => { const tx = d.transaction(STORE, "readonly"); const r = tx.objectStore(STORE).get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => rej(r.error); }); }
-    catch (e) { return lsGet(key); }
-  }
-  async function MM_del(key) {
-    try { const d = await openDB(); await new Promise(res => { const tx = d.transaction(STORE, "readwrite"); tx.objectStore(STORE).delete(key); tx.oncomplete = res; }); } catch (e) {}
-    for (let i = 0; i < 50; i++) localStorage.removeItem(LS_PREFIX + key + "_" + i);
-    localStorage.removeItem(LS_PREFIX + key + "_n");
-  }
-
-  // ---- Construit une méga-base fusionnée depuis la base locale embarquée ----
   function MM_buildFromLocal(lb) {
-    const mega = { version: lb.version || "local", brands: {}, brandsByRegion: {}, engines: lb.engines || {},
+    const m = { version: lb.version || "local", ampVersion: 0, brands: {}, brandsByRegion: {}, engines: lb.engines || {},
       faults: lb.faults || {}, faultsByDomain: {}, tsb: lb.tsb || [], tsbByBrand: {}, maintenance: lb.maintenance || {}, stats: {} };
-    (lb.brands || []).forEach(b => {
-      mega.brands[b.id] = b;
-      (mega.brandsByRegion[b.region] = mega.brandsByRegion[b.region] || []).push(b.id);
-    });
-    Object.keys(mega.faults).forEach(fid => { const f = mega.faults[fid]; const dom = f.domain || "divers"; (mega.faultsByDomain[dom] = mega.faultsByDomain[dom] || []).push(f); });
-    mega.tsb.forEach(t => (t.brands || []).forEach(bid => { (mega.tsbByBrand[bid] = mega.tsbByBrand[bid] || []).push(t); }));
+    (lb.brands || []).forEach(b => { m.brands[b.id] = b; (m.brandsByRegion[b.region] = m.brandsByRegion[b.region] || []).push(b.id); });
+    Object.keys(m.faults).forEach(id => { const f = m.faults[id], d = f.domain || "divers"; (m.faultsByDomain[d] = m.faultsByDomain[d] || []).push(f); });
+    m.tsb.forEach(t => (t.brands || []).forEach(b => (m.tsbByBrand[b] = m.tsbByBrand[b] || []).push(t)));
     let nm = 0, ne = 0;
-    Object.keys(mega.brands).forEach(bid => { nm += Object.keys(mega.brands[bid].models || {}).length; });
-    Object.keys(mega.engines).forEach(bid => Object.keys(mega.engines[bid]).forEach(mn => { ne += mega.engines[bid][mn].length; }));
-    mega.stats = { brands: Object.keys(mega.brands).length, models: nm, engines: ne, faults: Object.keys(mega.faults).length, tsb: mega.tsb.length, maintenance: Object.keys(mega.maintenance).length };
-    return mega;
+    Object.keys(m.brands).forEach(b => nm += Object.keys(m.brands[b].models || {}).length);
+    Object.keys(m.engines).forEach(b => Object.keys(m.engines[b]).forEach(mo => ne += m.engines[b][mo].length));
+    m.stats = { brands: Object.keys(m.brands).length, models: nm, engines: ne, faults: Object.keys(m.faults).length, tsb: m.tsb.length, maintenance: Object.keys(m.maintenance).length };
+    return m;
   }
-
-  // ---- Bootstrap : distante → méga-mémoire → base locale embarquée ----
   async function MM_boot() {
-    // 1) base distante (MegaBase) si disponible
-    try {
-      const remote = await MegaBase.init();
-      if (remote && remote.brands && Object.keys(remote.brands).length) {
-        await MM_set("base", remote);           // persiste en méga-mémoire
-        return { mega: remote, source: "remote" };
-      }
-    } catch (e) { /* hors-ligne */ }
-    // 2) méga-mémoire IndexedDB
-    const cached = await MM_get("base");
-    if (cached && cached.brands && Object.keys(cached.brands).length) return { mega: cached, source: "megamemory" };
-    // 3) base locale embarquée (180 marques)
-    if (global.MD_LOCALBASE) {
-      const local = MM_buildFromLocal(global.MD_LOCALBASE);
-      await MM_set("base", local);
-      return { mega: local, source: "localbase" };
-    }
+    try { const r = await MegaBase.init(); if (r && r.brands && Object.keys(r.brands).length) { await MM_set("base", r); return { mega: r, source: "remote" }; } } catch (e) {}
+    const c = await MM_get("base");
+    if (c && c.brands && Object.keys(c.brands).length) return { mega: c, source: "megamemory" };
+    if (global.MD_LOCALBASE) { const l = MM_buildFromLocal(global.MD_LOCALBASE); await MM_set("base", l); return { mega: l, source: "localbase" }; }
     return { mega: null, source: "none" };
   }
-
   global.MegaMemory = { set: MM_set, get: MM_get, del: MM_del, buildFromLocal: MM_buildFromLocal, boot: MM_boot };
 })(window);
