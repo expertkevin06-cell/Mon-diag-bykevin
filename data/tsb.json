@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "tsb": [
+    {
+      "id": "TSB-001",
+      "ref": "STELLANTIS-TSB-2026-07-21-001",
+      "brand": "Peugeot",
+      "model": "208",
+      "engine": "1.2 PureTech",
+      "issue": "Bougies d'allumage défectueuses",
+      "severity": "Moyenne",
+      "category": "TSB",
+      "date": "2026-07-21",
+      "summary": "Écartement électrode incorrect en sortie d'usine",
+      "action": "Remplacement GRATUIT des 4 bougies",
+      "recall": false
+    },
+    {
+      "id": "TSB-002",
+      "ref": "PSA-STELLANTIS-2020-012",
+      "brand": "Peugeot",
+      "model": "208, 2008, 308, 3008",
+      "engine": "1.2 PureTech",
+      "issue": "Courroie de distribution dans l'huile",
+      "severity": "CRITIQUE",
+      "category": "Rappel",
+      "date": "2020-06-15",
+      "summary": "Désintégration courroie, risque casse moteur",
+      "action": "Remplacement kit distribution + nettoyage circuit huile",
+      "recall": true
+    },
+    {
+      "id": "TSB-003",
+      "ref": "FORD-SSM-2020-001",
+      "brand": "Ford",
+      "model": "Fiesta, Focus, Puma",
+      "engine": "1.0 EcoBoost",
+      "issue": "Courroie wet belt dans l'huile",
+      "severity": "CRITIQUE",
+      "category": "Rappel",
+      "date": "2020-03-10",
+      "summary": "Désintégration courroie humide",
+      "action": "Remplacement URGENT courroie",
+      "recall": true
+    }
+  ]
+}
