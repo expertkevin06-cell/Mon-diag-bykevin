@@ -1,7 +1,7 @@
 {
   "name": "Mon Diag — Console ECM",
   "short_name": "Mon Diag",
-  "description": "Diagnostic automobile : 180 marques, motorisations réelles, fiches pannes détaillées live, TSB/rappels, plans d'entretien, fond ECM animé.",
+  "description": "Diagnostic automobile : 180 marques, corrélation des puissances réelles par modèle, auto-vérification, fiches pannes détaillées, TSB/rappels, plans d'entretien.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
