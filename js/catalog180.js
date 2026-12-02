@@ -1,0 +1,222 @@
+// ============================================================
+// MON DIAG — CATALOG180 : 180 marques réelles, aucun Python requis
+// Format compact : id|Nom|Pays|Groupe|Région|Modèle:Y0:Y1:Segment;...
+// ============================================================
+(function (global) {
+"use strict";
+const RAW = [
+// ---------- FRANCE (21) ----------
+"peugeot|Peugeot|France|Stellantis|FR|208:2012:2026:Citadine;2008:2013:2026:SUV urbain;308:2013:2026:Compacte;3008:2016:2026:SUV compact;5008:2017:2026:SUV 7 places;508:2018:2026:Berline;Rifter:2018:2026:Ludospace;Partner:2008:2026:Utilitaire;Traveller:2016:2026:Monospace;e-208:2019:2026:Citadine électrique;e-2008:2019:2026:SUV électrique;e-3008:2024:2027:SUV électrique;e-308:2022:2027:Compacte électrique;e-Rifter:2021:2026:Ludospace électrique;108:2014:2021:Citadine;1007:2006:2009:Monospace;407:2006:2011:Berline;607:2006:2010:Berline;RCZ:2010:2015:Coupé",
+"citroen|Citroën|France|Stellantis|FR|C3:2016:2026:Citadine;C3 Aircross:2017:2026:SUV urbain;C4:2020:2026:Compacte;C4 X:2022:2026:Berline;C5 Aircross:2018:2026:SUV compact;C5 X:2021:2026:Berline;Berlingo:2008:2026:Ludospace;SpaceTourer:2016:2026:Monospace;ë-C4:2020:2026:Compacte électrique;ë-C4 X:2022:2026:Berline électrique;ë-Berlingo:2021:2026:Ludospace électrique;Ami:2020:2026:Quadricycle électrique;C1:2014:2021:Citadine;C4 Cactus:2014:2020:Compacte;C-Elysée:2012:2020:Berline;DS3:2010:2019:Citadine premium",
+"renault|Renault|France|Renault|FR|Clio:2019:2026:Citadine;Captur:2019:2026:SUV urbain;Megane:2015:2022:Compacte;Megane E-Tech:2022:2026:Compacte électrique;Scenic:2016:2022:Monospace;Scenic E-Tech:2024:2027:SUV électrique;Kadjar:2015:2022:SUV compact;Austral:2022:2026:SUV compact;Arkana:2021:2026:SUV coupé;Rafale:2024:2027:SUV coupé;Espace:2023:2026:SUV 7 places;Zoe:2012:2024:Citadine électrique;Twingo:2014:2024:Citadine;Twingo Electric:2020:2024:Citadine électrique;5 E-Tech:2024:2027:Citadine électrique;4 E-Tech:2025:2027:SUV urbain électrique;Kangoo:2021:2026:Utilitaire;Master:2019:2026:Utilitaire;Trafic:2014:2026:Utilitaire;Talisman:2015:2022:Berline;Koleos:2016:2022:SUV",
+"ds|DS Automobiles|France|Stellantis|FR|DS 3 Crossback:2018:2026:SUV urbain premium;DS 4:2021:2026:Compacte premium;DS 7:2022:2026:SUV premium;DS 9:2020:2026:Berline premium;DS 3:2015:2019:Citadine premium;DS 5:2015:2018:Berline premium;DS N8:2025:2027:Berline électrique premium",
+"alpine|Alpine|France|Renault|FR|A110:2017:2026:Sportive;A290:2024:2027:Citadine électrique sportive;A390:2025:2027:SUV électrique sportif",
+"bugatti|Bugatti|France|VAG|FR|Chiron:2016:2024:Hypercar;Tourbillon:2024:2027:Hypercar hybride;Veyron:2006:2015:Hypercar",
+"pgo|PGO|France|Indépendant|FR|Cévennes:2010:2020:Roadster;Hemera:2010:2020:Coupé;Echo:2006:2012:Roadster",
+"secma|Secma|France|Indépendant|FR|F16:2006:2024:Roadster léger;Fun:2006:2020:Buggy",
+"venturi|Venturi|Monaco|Indépendant|FR|Fetish:2007:2015:Sportive électrique;Atlantique:2015:2020:Sportive",
+"ligier|Ligier|France|Indépendant|FR|JS50:2014:2026:Sans permis;JS60:2018:2026:Sans permis;Pulse 3:2020:2026:Sans permis",
+"aixam|Aixam|France|Indépendant|FR|City:2013:2026:Sans permis;Crossover:2018:2026:Sans permis;Coupé:2016:2026:Sans permis;e-City:2020:2026:Sans permis électrique",
+"chatenet|Chatenet|France|Indépendant|FR|CH30:2010:2022:Sans permis;CH40:2015:2026:Sans permis;CH46:2019:2026:Sans permis",
+"microcar|Microcar|France|Indépendant|FR|M.Go:2016:2026:Sans permis;Dué:2018:2026:Sans permis;M.Cargo:2015:2026:Utilitaire léger",
+"bellier|Bellier|France|Indépendant|FR|Jade:2012:2024:Sans permis;Opale:2015:2024:Sans permis",
+"gruau|Gruau|France|Indépendant|FR|Microbus:2015:2026:Utilitaire électrique;Electron:2018:2026:Utilitaire électrique",
+"auverland|Auverland|France|Indépendant|FR|A3:2006:2018:Véhicule tactique;A4:2006:2015:Véhicule tactique",
+"delage|Delage|France|Indépendant|FR|D12:2023:2027:Hypercar hybride",
+"heuliez|Heuliez|France|Indépendant|FR|Friendly:2008:2013:Électrique;WX:2010:2015:Bus",
+"bollore|Bolloré|France|Indépendant|FR|Bluesummer:2015:2023:Électrique;Bluebus:2016:2026:Bus électrique;Bluecar:2011:2020:Électrique",
+"hopium|Hopium|France|Indépendant|FR|Machina:2025:2027:Berline hydrogène",
+"namx|NamX|France|Indépendant|FR|HUV:2025:2027:SUV hydrogène",
+// ---------- ALLEMAGNE (13) ----------
+"volkswagen|Volkswagen|Allemagne|VAG|DE|Polo:2017:2026:Citadine;Golf:2019:2026:Compacte;Golf Variant:2019:2026:Break;Passat:2023:2026:Berline;Arteon:2017:2023:Berline coupé;T-Roc:2017:2026:SUV urbain;Taigo:2021:2026:SUV coupé;T-Cross:2018:2026:SUV urbain;Tiguan:2023:2026:SUV compact;Touareg:2018:2026:SUV premium;Touran:2015:2026:Monospace;Multivan:2021:2026:Monospace;Caddy:2020:2026:Ludospace;Transporter:2019:2026:Utilitaire;ID.3:2020:2026:Compacte électrique;ID.4:2021:2026:SUV électrique;ID.5:2021:2026:SUV coupé électrique;ID.7:2024:2026:Berline électrique;ID.Buzz:2022:2026:Monospace électrique;Up!:2011:2023:Citadine;Scirocco:2008:2017:Coupé;Sharan:2010:2022:Monospace",
+"audi|Audi|Allemagne|VAG|DE|A1:2018:2026:Citadine premium;A3:2020:2026:Compacte premium;A4:2024:2026:Berline premium;A5:2024:2026:Berline coupé premium;A6:2018:2026:Berline premium;A7:2018:2026:Berline coupé premium;A8:2017:2026:Berline luxe;Q2:2016:2026:SUV urbain premium;Q3:2018:2026:SUV compact premium;Q4 e-tron:2021:2026:SUV électrique;Q5:2024:2026:SUV premium;Q6 e-tron:2024:2026:SUV électrique;Q7:2019:2026:SUV luxe;Q8:2018:2026:SUV coupé luxe;Q8 e-tron:2022:2026:SUV électrique;e-tron GT:2021:2026:Berline électrique sportive;RS e-tron GT:2021:2026:Berline électrique sportive;TT:2014:2023:Coupé;R8:2015:2023:Supersportive",
+"bmw|BMW|Allemagne|BMW|DE|Série 1:2019:2026:Compacte premium;Série 2:2021:2026:Coupé premium;Série 2 Active Tourer:2021:2026:Monospace premium;Série 3:2019:2026:Berline premium;Série 4:2020:2026:Coupé premium;Série 5:2023:2026:Berline premium;Série 7:2022:2026:Berline luxe;Série 8:2018:2026:Grand tourisme;X1:2022:2026:SUV urbain premium;X2:2024:2026:SUV coupé premium;X3:2024:2026:SUV compact premium;X4:2018:2026:SUV coupé premium;X5:2023:2026:SUV premium;X6:2023:2026:SUV coupé premium;X7:2022:2026:SUV luxe;XM:2022:2026:SUV hybride sportif;iX1:2022:2026:SUV électrique;iX3:2021:2026:SUV électrique;i4:2021:2026:Berline électrique;i5:2023:2026:Berline électrique;i7:2022:2026:Berline électrique luxe;iX:2021:2026:SUV électrique;Z4:2019:2026:Roadster;i3:2013:2022:Citadine électrique",
+"mercedes|Mercedes-Benz|Allemagne|Mercedes|DE|Classe A:2018:2026:Compacte premium;Classe B:2019:2026:Monospace premium;Classe C:2021:2026:Berline premium;Classe E:2023:2026:Berline premium;Classe S:2020:2026:Berline luxe;CLA:2019:2026:Berline coupé premium;CLS:2018:2023:Berline coupé luxe;GLA:2020:2026:SUV urbain premium;GLB:2019:2026:SUV compact premium;GLC:2022:2026:SUV compact premium;GLE:2019:2026:SUV premium;GLS:2019:2026:SUV luxe;Classe G:2018:2026:Tout-terrain luxe;EQA:2021:2026:SUV électrique;EQB:2021:2026:SUV électrique;EQC:2019:2023:SUV électrique;EQE:2022:2026:Berline électrique;EQE SUV:2023:2026:SUV électrique;EQS:2021:2026:Berline électrique luxe;EQS SUV:2022:2026:SUV électrique luxe;AMG GT:2022:2026:Sportive;Classe V:2019:2026:Monospace luxe;Sprinter:2018:2026:Utilitaire;Vito:2014:2026:Utilitaire",
+"porsche|Porsche|Allemagne|VAG|DE|911:2019:2026:Sportive;718 Cayman:2016:2026:Sportive;718 Boxster:2016:2026:Roadster;Taycan:2019:2026:Berline électrique sportive;Macan:2024:2026:SUV premium;Macan Electric:2024:2026:SUV électrique;Cayenne:2023:2026:SUV premium;Panamera:2023:2026:Berline luxe",
+"opel|Opel|Allemagne|Stellantis|DE|Corsa:2019:2026:Citadine;Astra:2021:2026:Compacte;Astra Sports Tourer:2021:2026:Break;Mokka:2020:2026:SUV urbain;Crossland:2017:2026:SUV urbain;Grandland:2017:2026:SUV compact;Insignia:2017:2022:Berline;Combo Life:2018:2026:Ludospace;Zafira Life:2019:2026:Monospace;Corsa-e:2019:2026:Citadine électrique;Mokka-e:2020:2026:SUV électrique;Astra Electric:2023:2026:Compacte électrique;Frontera:2024:2026:SUV compact;Adam:2013:2019:Citadine;Karl:2015:2019:Citadine",
+"smart|Smart|Allemagne|Mercedes-Geely|DE|Fortwo:2014:2024:Micro-citadine;Forfour:2014:2021:Citadine;#1:2022:2026:SUV urbain électrique;#3:2023:2026:SUV coupé électrique;#5:2024:2027:SUV électrique",
+"maybach|Maybach|Allemagne|Mercedes|DE|S 580:2021:2026:Berline ultra-luxe;S 680:2021:2026:Berline ultra-luxe;GLS 600:2020:2026:SUV ultra-luxe;EQS 680 SUV:2023:2026:SUV électrique ultra-luxe",
+"alpina|Alpina|Allemagne|BMW|DE|B3:2020:2026:Berline sportive;B4:2021:2026:Coupé sportif;B5:2020:2026:Berline sportive;XB7:2020:2026:SUV sportif;XD3:2018:2026:SUV sportif;D3 S:2020:2026:Berline sportive",
+"brabus|Brabus|Allemagne|Indépendant|DE|700:2018:2026:Préparation luxe;800:2021:2026:Préparation luxe;900 Rocket:2022:2026:Préparation luxe",
+"ruf|Ruf|Allemagne|Indépendant|DE|CTR:2017:2026:Supersportive;RGT:2018:2026:Supersportive;SCR:2018:2026:Supersportive",
+"wiesmann|Wiesmann|Allemagne|Indépendant|DE|Project Thunderball:2023:2027:Roadster électrique;MF4:2006:2014:Roadster",
+"borgward|Borgward|Allemagne|Indépendant|DE|BX7:2016:2022:SUV;BX5:2017:2022:SUV compact;BX6:2018:2022:SUV coupé",
+// ---------- ITALIE (13) ----------
+"fiat|Fiat|Italie|Stellantis|IT|500:2015:2026:Citadine;Panda:2011:2026:Citadine;Tipo:2015:2026:Compacte;500X:2014:2023:SUV urbain;500L:2012:2022:Monospace;500e:2020:2026:Citadine électrique;600e:2023:2026:SUV urbain électrique;Topolino:2023:2026:Quadricycle électrique;Ducato:2014:2026:Utilitaire;Doblo:2010:2026:Ludospace;Punto:2006:2018:Citadine;Grande Panda:2024:2027:Citadine",
+"alfa_romeo|Alfa Romeo|Italie|Stellantis|IT|Giulia:2016:2026:Berline sportive;Stelvio:2017:2026:SUV sportif;Tonale:2022:2026:SUV compact;Junior:2024:2026:SUV urbain;Giulietta:2010:2020:Compacte;MiTo:2008:2018:Citadine;4C:2013:2020:Sportive",
+"lancia|Lancia|Italie|Stellantis|IT|Ypsilon:2011:2026:Citadine;Ypsilon EV:2024:2026:Citadine électrique;Delta:2008:2014:Compacte;Gamma:2025:2027:Berline premium",
+"ferrari|Ferrari|Italie|Ferrari|IT|Roma:2020:2026:Grand tourisme;296 GTB:2022:2026:Supersportive hybride;SF90:2019:2026:Supersportive hybride;Purosangue:2022:2026:SUV luxe;12Cilindri:2024:2027:Grand tourisme;Portofino:2017:2023:Cabriolet;F8 Tributo:2019:2023:Supersportive;812:2017:2024:Grand tourisme",
+"lamborghini|Lamborghini|Italie|VAG|IT|Huracán:2014:2024:Supersportive;Revuelto:2023:2027:Supersportive hybride;Urus:2018:2026:SUV supersport;Temerario:2024:2027:Supersportive hybride;Aventador:2011:2022:Supersportive",
+"maserati|Maserati|Italie|Stellantis|IT|Ghibli:2013:2023:Berline sportive;Levante:2016:2026:SUV sportif;Grecale:2022:2026:SUV premium;MC20:2021:2026:Supersportive;GranTurismo:2023:2026:Grand tourisme;GranCabrio:2024:2026:Cabriolet luxe;Quattroporte:2013:2026:Berline luxe",
+"abarth|Abarth|Italie|Stellantis|IT|595:2016:2023:Citadine sportive;695:2016:2023:Citadine sportive;500e:2023:2026:Citadine électrique sportive;600e:2024:2026:SUV électrique sportif;124 Spider:2016:2020:Roadster",
+"iveco|Iveco|Italie|Indépendant|IT|Daily:2014:2026:Utilitaire;S-Way:2019:2026:Camion;eDaily:2022:2026:Utilitaire électrique",
+"pagani|Pagani|Italie|Indépendant|IT|Huayra:2012:2024:Hypercar;Utopia:2023:2027:Hypercar;Zonda:2006:2019:Hypercar",
+"de_tomaso|De Tomaso|Italie|Indépendant|IT|P72:2023:2027:Supersportive",
+"bertone|Bertone|Italie|Indépendant|IT|GB110:2024:2027:Supersportive",
+"dr_motor|DR Motor|Italie|Indépendant|IT|DR 4.0:2017:2026:SUV urbain;DR 5.0:2019:2026:SUV compact;DR 6.0:2022:2026:SUV;DR 3.0:2020:2026:Citadine",
+"evo|EVO|Italie|Indépendant|IT|Evo3:2021:2026:Citadine;Evo4:2022:2026:SUV urbain;Evo6:2023:2026:SUV compact",
+// ---------- ROYAUME-UNI (13) ----------
+"jaguar|Jaguar|Royaume-Uni|Tata|UK|XE:2015:2024:Berline premium;XF:2015:2024:Berline premium;XJ:2009:2019:Berline luxe;F-Type:2013:2024:Sportive;E-Pace:2017:2024:SUV urbain premium;F-Pace:2016:2024:SUV premium;I-Pace:2018:2024:SUV électrique",
+"land_rover|Land Rover|Royaume-Uni|Tata|UK|Defender:2020:2026:Tout-terrain;Discovery:2017:2026:SUV luxe;Discovery Sport:2015:2026:SUV premium;Range Rover:2022:2026:SUV luxe;Range Rover Sport:2022:2026:SUV luxe;Range Rover Velar:2017:2026:SUV premium;Range Rover Evoque:2019:2026:SUV urbain premium",
+"mini|Mini|Royaume-Uni|BMW|UK|Mini 3 portes:2024:2026:Citadine premium;Mini 5 portes:2024:2026:Citadine premium;Clubman:2015:2024:Break premium;Countryman:2023:2026:SUV premium;Mini Electric:2024:2026:Citadine électrique;Aceman:2024:2026:SUV électrique;Cooper SE:2020:2024:Citadine électrique",
+"aston_martin|Aston Martin|Royaume-Uni|Indépendant|UK|Vantage:2018:2026:Sportive;DB12:2023:2026:Grand tourisme;DBS:2018:2026:Grand tourisme;DBX:2020:2026:SUV luxe;Valhalla:2024:2027:Supersportive hybride;DB11:2016:2023:Grand tourisme",
+"bentley|Bentley|Royaume-Uni|VAG|UK|Continental GT:2018:2026:Grand tourisme luxe;Flying Spur:2019:2026:Berline luxe;Bentayga:2020:2026:SUV luxe",
+"rolls_royce|Rolls-Royce|Royaume-Uni|BMW|UK|Ghost:2020:2026:Berline ultra-luxe;Phantom:2017:2026:Berline ultra-luxe;Cullinan:2018:2026:SUV ultra-luxe;Spectre:2023:2026:Coupé électrique ultra-luxe",
+"mclaren|McLaren|Royaume-Uni|Indépendant|UK|Artura:2022:2026:Supersportive hybride;750S:2023:2026:Supersportive;GT:2019:2026:Grand tourisme;720S:2017:2023:Supersportive",
+"lotus|Lotus|Royaume-Uni|Geely|UK|Emira:2022:2026:Sportive;Eletre:2023:2026:SUV électrique;Emeya:2024:2026:Berline électrique;Evija:2023:2026:Hypercar électrique",
+"mg|MG|Royaume-Uni/Chine|SAIC|UK|MG4:2022:2026:Compacte électrique;MG5:2020:2026:Break électrique;ZS:2017:2026:SUV urbain;HS:2019:2026:SUV compact;MG3:2024:2026:Citadine;Cyberster:2024:2026:Roadster électrique;Marvel R:2020:2026:SUV électrique",
+"morgan|Morgan|Royaume-Uni|Indépendant|UK|Plus Four:2020:2026:Roadster;Plus Six:2019:2026:Roadster;Super 3:2022:2026:Roadster",
+"caterham|Caterham|Royaume-Uni|Indépendant|UK|Seven:2006:2026:Roadster léger;Project V:2025:2027:Coupé électrique",
+"tvr|TVR|Royaume-Uni|Indépendant|UK|Griffith:2023:2027:Sportive;Sagaris:2006:2010:Sportive",
+"vauxhall|Vauxhall|Royaume-Uni|Stellantis|UK|Corsa:2019:2026:Citadine;Astra:2021:2026:Compacte;Mokka:2020:2026:SUV urbain;Grandland:2017:2026:SUV compact;Crossland:2017:2026:SUV urbain",
+// ---------- ESPAGNE (3) ----------
+"seat|SEAT|Espagne|VAG|ES|Ibiza:2017:2026:Citadine;Leon:2020:2026:Compacte;Arona:2017:2026:SUV urbain;Ateca:2016:2026:SUV compact;Tarraco:2018:2024:SUV 7 places;Alhambra:2010:2020:Monospace;Mii:2011:2020:Citadine",
+"cupra|Cupra|Espagne|VAG|ES|Formentor:2020:2026:SUV coupé sportif;Born:2021:2026:Compacte électrique;Tavascan:2024:2026:SUV électrique;Leon:2020:2026:Compacte sportive;Ateca:2020:2026:SUV sportif;Terramar:2024:2027:SUV compact",
+"santana|Santana|Espagne|Indépendant|ES|Anibal:2006:2011:Tout-terrain;PS-10:2006:2011:Tout-terrain",
+// ---------- SCANDINAVIE (4) ----------
+"volvo|Volvo|Suède|Geely|SE|XC40:2017:2026:SUV urbain premium;XC60:2017:2026:SUV compact premium;XC90:2014:2026:SUV luxe;S60:2018:2026:Berline premium;S90:2016:2026:Berline luxe;V60:2018:2026:Break premium;V90:2016:2026:Break luxe;EX30:2023:2026:SUV urbain électrique;EX40:2024:2026:SUV urbain électrique;EC40:2024:2026:SUV coupé électrique;EX90:2024:2026:SUV électrique luxe;EM90:2024:2026:Monospace électrique luxe;C40:2021:2024:SUV coupé électrique",
+"saab|Saab|Suède|Indépendant|SE|9-3:2007:2014:Berline;9-5:2010:2012:Berline;9-4X:2011:2012:SUV",
+"koenigsegg|Koenigsegg|Suède|Indépendant|SE|Jesko:2022:2026:Hypercar;Gemera:2024:2027:Mega GT;CC850:2024:2027:Hypercar;Regera:2016:2021:Hypercar hybride",
+"polestar|Polestar|Suède/Chine|Geely-Volvo|SE|Polestar 2:2020:2026:Berline électrique;Polestar 3:2024:2026:SUV électrique;Polestar 4:2024:2026:SUV coupé électrique;Polestar 5:2025:2027:Grand tourisme électrique;Polestar 1:2019:2021:Coupé hybride",
+// ---------- EUROPE EST (12) ----------
+"skoda|Škoda|Tchéquie|VAG|EST|Fabia:2021:2026:Citadine;Scala:2019:2026:Compacte;Octavia:2020:2026:Compacte;Superb:2023:2026:Berline;Kamiq:2019:2026:SUV urbain;Karoq:2017:2026:SUV compact;Kodiaq:2024:2026:SUV 7 places;Enyaq:2021:2026:SUV électrique;Elroq:2024:2026:SUV électrique;Epiq:2025:2027:SUV urbain électrique;Rapid:2012:2019:Berline;Yeti:2009:2017:SUV",
+"tatra|Tatra|Tchéquie|Indépendant|EST|T815:2006:2026:Camion;Phoenix:2011:2026:Camion",
+"dacia|Dacia|Roumanie|Renault|EST|Sandero:2020:2026:Citadine;Logan:2020:2026:Berline;Duster:2024:2026:SUV;Jogger:2022:2026:Break 7 places;Spring:2021:2026:Citadine électrique;Bigster:2025:2027:SUV;Lodgy:2012:2022:Monospace;Dokker:2012:2021:Utilitaire",
+"aro|ARO|Roumanie|Indépendant|EST|24:2006:2008:Tout-terrain;10:2006:2008:Tout-terrain",
+"oltcit|Oltcit|Roumanie|Indépendant|EST|Special:2006:2010:Citadine;Club:2006:2010:Citadine",
+"lada|Lada|Russie|Avtovaz|EST|Vesta:2015:2026:Berline;Granta:2011:2026:Berline;Niva:2006:2026:Tout-terrain;Largus:2012:2026:Break;XRAY:2016:2022:SUV urbain",
+"gaz|GAZ|Russie|Indépendant|EST|Gazelle:2010:2026:Utilitaire;Sobol:2010:2026:Utilitaire;Valdai:2006:2015:Camion",
+"uaz|UAZ|Russie|Indépendant|EST|Patriot:2006:2026:Tout-terrain;Hunter:2006:2026:Tout-terrain;Pickup:2008:2026:Pick-up",
+"moskvitch|Moskvitch|Russie|Indépendant|EST|3:2022:2026:Berline;3e:2023:2026:Berline électrique;6:2024:2026:SUV;8:2024:2026:SUV",
+"aurus|Aurus|Russie|Indépendant|EST|Senat:2018:2026:Berline luxe;Komendant:2022:2026:SUV luxe",
+"ravon|Ravon|Ouzbékistan|GM|EST|R2:2016:2022:Citadine;R4:2017:2022:Berline;Nexia R3:2016:2022:Berline",
+"uz_daewoo|Uz-Daewoo|Ouzbékistan|GM|EST|Matiz:2006:2015:Citadine;Nexia:2006:2016:Berline;Spark:2010:2018:Citadine",
+// ---------- JAPON (14) ----------
+"toyota|Toyota|Japon|Toyota|JP|Yaris:2020:2026:Citadine;Yaris Cross:2021:2026:SUV urbain;Corolla:2019:2026:Compacte;Corolla Cross:2022:2026:SUV compact;C-HR:2023:2026:SUV coupé;RAV4:2019:2026:SUV compact;Highlander:2020:2026:SUV 7 places;Land Cruiser:2023:2026:Tout-terrain;Hilux:2024:2026:Pick-up;Prius:2023:2026:Berline hybride;bZ4X:2022:2026:SUV électrique;Proace:2016:2026:Utilitaire;Proace City:2019:2026:Ludospace;Aygo X:2021:2026:Citadine;Camry:2018:2026:Berline;Supra:2019:2026:Sportive;GR86:2021:2026:Coupé sportif;GR Yaris:2020:2026:Citadine sportive",
+"lexus|Lexus|Japon|Toyota|JP|UX:2018:2026:SUV urbain premium;NX:2021:2026:SUV premium;RX:2022:2026:SUV premium;RZ:2023:2026:SUV électrique;ES:2018:2026:Berline premium;IS:2013:2024:Berline premium;LS:2017:2026:Berline luxe;LC:2017:2026:Coupé luxe;LX:2021:2026:SUV luxe;LBX:2023:2026:SUV urbain premium;GX:2023:2026:SUV luxe",
+"honda|Honda|Japon|Honda|JP|Jazz:2020:2026:Citadine;Civic:2022:2026:Compacte;HR-V:2022:2026:SUV urbain;CR-V:2023:2026:SUV compact;ZR-V:2023:2026:SUV;e:2020:2024:Citadine électrique;e:Ny1:2023:2026:SUV électrique;NSX:2016:2022:Supersportive hybride;Civic Type R:2023:2026:Compacte sportive",
+"acura|Acura|Japon|Honda|JP|Integra:2022:2026:Berline sportive;TLX:2020:2026:Berline premium;RDX:2019:2026:SUV premium;MDX:2022:2026:SUV luxe;ZDX:2024:2026:SUV électrique",
+"nissan|Nissan|Japon|Renault-Nissan|JP|Micra:2017:2026:Citadine;Juke:2019:2026:SUV urbain;Qashqai:2021:2026:SUV compact;X-Trail:2022:2026:SUV 7 places;Ariya:2022:2026:SUV électrique;Leaf:2017:2026:Citadine électrique;Navara:2014:2026:Pick-up;Townstar:2021:2026:Utilitaire;GT-R:2017:2024:Supersportive;Z:2022:2026:Sportive;Note:2013:2021:Monospace",
+"infiniti|Infiniti|Japon|Renault-Nissan|JP|Q50:2014:2024:Berline premium;Q60:2016:2022:Coupé premium;QX50:2018:2024:SUV premium;QX60:2022:2026:SUV luxe;QX80:2024:2026:SUV luxe;Q30:2015:2019:Compacte premium",
+"mazda|Mazda|Japon|Mazda|JP|Mazda2:2019:2026:Citadine;Mazda3:2019:2026:Compacte;CX-30:2019:2026:SUV urbain;CX-5:2017:2026:SUV compact;CX-60:2022:2026:SUV premium;CX-80:2024:2026:SUV premium;MX-5:2015:2026:Roadster;MX-30:2020:2026:SUV électrique;Mazda6:2013:2024:Berline",
+"subaru|Subaru|Japon|Subaru|JP|Impreza:2017:2026:Compacte;Crosstrek:2023:2026:SUV;Forester:2024:2026:SUV;Outback:2020:2026:Break;Levorg:2021:2026:Break;BRZ:2021:2026:Coupé sportif;Solterra:2022:2026:SUV électrique;WRX:2021:2026:Berline sportive",
+"suzuki|Suzuki|Japon|Suzuki|JP|Swift:2024:2026:Citadine;Ignis:2016:2026:SUV urbain;Vitara:2015:2026:SUV urbain;S-Cross:2021:2026:SUV compact;Swace:2020:2026:Break;Across:2020:2026:SUV;Jimny:2018:2026:Tout-terrain;Fronx:2024:2026:SUV coupé",
+"mitsubishi|Mitsubishi|Japon|Renault-Nissan|JP|Space Star:2019:2026:Citadine;ASX:2023:2026:SUV urbain;Eclipse Cross:2017:2026:SUV coupé;Outlander:2021:2026:SUV;L200:2019:2026:Pick-up;Colt:2023:2026:Citadine",
+"daihatsu|Daihatsu|Japon|Toyota|JP|Rocky:2019:2023:SUV urbain;Sirion:2006:2015:Citadine;Terios:2006:2017:SUV",
+"isuzu|Isuzu|Japon|Indépendant|JP|D-Max:2020:2026:Pick-up;MU-X:2021:2026:SUV",
+"mitsuoka|Mitsuoka|Japon|Indépendant|JP|Viewt:2006:2024:Citadine rétro;Buddy:2021:2026:SUV rétro",
+"aspark|Aspark|Japon|Indépendant|JP|Owl:2020:2026:Hypercar électrique",
+// ---------- CORÉE (6) ----------
+"hyundai|Hyundai|Corée du Sud|Hyundai-Kia|KR|i10:2019:2026:Citadine;i20:2020:2026:Citadine;i30:2017:2026:Compacte;Bayon:2021:2026:SUV urbain;Kona:2023:2026:SUV urbain;Tucson:2021:2026:SUV compact;Santa Fe:2024:2026:SUV 7 places;Palisade:2024:2026:SUV luxe;Ioniq 5:2021:2026:SUV électrique;Ioniq 6:2022:2026:Berline électrique;Ioniq 9:2024:2027:SUV électrique luxe;Nexo:2018:2026:SUV hydrogène;Staria:2021:2026:Monospace;Inster:2024:2026:Citadine électrique;i40:2011:2019:Berline",
+"kia|Kia|Corée du Sud|Hyundai-Kia|KR|Picanto:2024:2026:Citadine;Rio:2017:2023:Citadine;Ceed:2018:2026:Compacte;XCeed:2019:2026:SUV coupé;Stonic:2017:2026:SUV urbain;Niro:2022:2026:SUV urbain;Sportage:2022:2026:SUV compact;Sorento:2020:2026:SUV 7 places;EV3:2024:2026:SUV électrique;EV4:2025:2027:Berline électrique;EV5:2024:2026:SUV électrique;EV6:2021:2026:SUV électrique;EV9:2023:2026:SUV électrique 7 places;Stinger:2017:2023:Berline sportive;Carnival:2020:2026:Monospace",
+"genesis|Genesis|Corée du Sud|Hyundai-Kia|KR|G70:2017:2026:Berline premium;G80:2020:2026:Berline premium;G90:2022:2026:Berline luxe;GV60:2022:2026:SUV électrique;GV70:2020:2026:SUV premium;GV80:2020:2026:SUV luxe;Electrified G80:2022:2026:Berline électrique",
+"kgm|KGM (SsangYong)|Corée du Sud|Indépendant|KR|Korando:2019:2026:SUV compact;Rexton:2017:2026:SUV;Torres:2022:2026:SUV;Torres EVX:2023:2026:SUV électrique;Tivoli:2015:2026:SUV urbain;Musso:2018:2026:Pick-up",
+"renault_korea|Renault Korea|Corée du Sud|Renault|KR|Arkana:2020:2026:SUV coupé;Grand Koleos:2024:2026:SUV;SM6:2016:2024:Berline",
+"daewoo|Daewoo|Corée du Sud|GM|KR|Matiz:2006:2011:Citadine;Lacetti:2006:2013:Compacte;Kalos:2006:2011:Citadine",
+// ---------- CHINE (30) ----------
+"byd|BYD|Chine|BYD|CN|Dolphin:2022:2026:Citadine électrique;Atto 3:2022:2026:SUV électrique;Seal:2023:2026:Berline électrique;Seal U:2023:2026:SUV électrique;Han:2021:2026:Berline électrique luxe;Tang:2021:2026:SUV électrique 7 places;Sealion 7:2024:2026:SUV électrique;Atto 2:2024:2026:SUV urbain électrique;Seal 06:2024:2026:Berline électrique",
+"nio|NIO|Chine|NIO|CN|ET5:2022:2026:Berline électrique;ET7:2022:2026:Berline électrique luxe;EL6:2023:2026:SUV électrique;EL7:2023:2026:SUV électrique;EL8:2024:2026:SUV électrique luxe;ES8:2023:2026:SUV électrique luxe;ET9:2025:2027:Berline électrique luxe",
+"xpeng|XPeng|Chine|XPeng|CN|P7:2020:2026:Berline électrique;G6:2023:2026:SUV électrique;G9:2022:2026:SUV électrique luxe;X9:2023:2026:Monospace électrique;P5:2021:2024:Berline électrique;G3:2018:2023:SUV électrique;Mona M03:2024:2026:Berline électrique",
+"li_auto|Li Auto|Chine|Li Auto|CN|L6:2024:2026:SUV;L7:2023:2026:SUV;L8:2022:2026:SUV;L9:2022:2026:SUV luxe;MEGA:2024:2026:Monospace électrique",
+"geely|Geely|Chine|Geely|CN|Atlas:2022:2026:SUV;Coolray:2019:2026:SUV urbain;Emgrand:2022:2026:Berline;Geometry C:2022:2026:SUV électrique;Starray:2024:2026:SUV",
+"lynk_co|Lynk & Co|Chine|Geely|CN|01:2017:2026:SUV compact;02:2019:2026:SUV coupé;03:2018:2026:Berline;05:2021:2026:SUV 7 places;08:2023:2026:SUV;09:2021:2026:SUV luxe",
+"zeekr|Zeekr|Chine|Geely|CN|001:2021:2026:Break électrique;007:2024:2026:Berline électrique;009:2022:2026:Monospace électrique;X:2023:2026:SUV urbain électrique;7X:2024:2026:SUV électrique",
+"chery|Chery|Chine|Chery|CN|Tiggo 4:2019:2026:SUV urbain;Tiggo 7:2020:2026:SUV compact;Tiggo 8:2020:2026:SUV 7 places;Tiggo 9:2023:2026:SUV luxe;Arrizo 8:2022:2026:Berline",
+"jetour|Jetour|Chine|Chery|CN|Dashing:2022:2026:SUV;T2:2023:2026:Tout-terrain;X70:2018:2026:SUV;X90:2019:2026:SUV 7 places",
+"exeed|Exeed|Chine|Chery|CN|RX:2023:2026:SUV premium;VX:2023:2026:SUV luxe;TXL:2019:2026:SUV premium;LX:2019:2026:SUV compact",
+"omoda|Omoda|Chine|Chery|CN|5:2022:2026:SUV;9:2024:2026:SUV électrique;E5:2024:2026:SUV électrique;7:2025:2027:SUV",
+"great_wall|Great Wall|Chine|GWM|CN|Poer:2020:2026:Pick-up;Wingle:2006:2020:Pick-up",
+"haval|Haval|Chine|GWM|CN|H6:2020:2026:SUV compact;Jolion:2021:2026:SUV urbain;Dargo:2022:2026:Tout-terrain;H9:2015:2026:SUV 7 places",
+"wey|Wey|Chine|GWM|CN|Coffee 01:2022:2026:SUV premium;Coffee 02:2022:2026:SUV coupé;Lanshan:2023:2026:SUV 7 places;Gaoshan:2023:2026:Monospace luxe",
+"tank|Tank|Chine|GWM|CN|300:2020:2026:Tout-terrain;400:2023:2026:Tout-terrain;500:2022:2026:Tout-terrain luxe;700:2024:2026:Tout-terrain luxe",
+"ora|Ora|Chine|GWM|CN|03:2022:2026:Citadine électrique;07:2023:2026:Berline électrique;Good Cat:2020:2026:Citadine électrique",
+"saic|SAIC|Chine|SAIC|CN|iMAX8:2021:2026:Monospace;R7:2022:2026:SUV électrique",
+"roewe|Roewe|Chine|SAIC|CN|i5:2018:2026:Berline;RX5:2016:2026:SUV compact;i6:2017:2026:Berline;Marvel X:2018:2022:SUV électrique",
+"maxus|Maxus|Chine|SAIC|CN|Mifa 9:2022:2026:Monospace électrique;T90:2021:2026:Pick-up;Euniq 5:2020:2026:Monospace électrique;Deliver 9:2020:2026:Utilitaire",
+"faw|FAW|Chine|FAW|CN|Bestune T90:2023:2026:SUV;Bestune T77:2019:2026:SUV compact;Bestune B70:2020:2026:Berline",
+"hongqi|Hongqi|Chine|FAW|CN|E-HS9:2021:2026:SUV luxe;H9:2020:2026:Berline luxe;EH7:2024:2026:Berline électrique;EHS7:2024:2026:SUV électrique;HS5:2019:2026:SUV premium",
+"dongfeng|Dongfeng|Chine|Dongfeng|CN|Aeolus Yixuan:2019:2026:Berline;M-Hero 1:2023:2026:Tout-terrain électrique;Forthing T5:2018:2026:SUV;Rich 6:2019:2026:Pick-up",
+"voyah|Voyah|Chine|Dongfeng|CN|Free:2021:2026:SUV;Dream:2022:2026:Monospace luxe;Passion:2023:2026:Berline électrique;Courage:2024:2026:SUV électrique",
+"gac|GAC|Chine|GAC|CN|Aion S:2019:2026:Berline électrique;Aion Y:2021:2026:SUV électrique;Trumpchi GS8:2021:2026:SUV;Trumpchi GS3:2019:2026:SUV urbain",
+"aion|Aion|Chine|GAC|CN|S Plus:2021:2026:Berline électrique;V Plus:2021:2026:SUV électrique;Hyper GT:2023:2026:Berline électrique sportive;UT:2024:2026:Citadine électrique",
+"jac|JAC|Chine|JAC|CN|Sehol E10X:2021:2026:Citadine électrique;Refine M4:2017:2026:Monospace;T8:2019:2026:Pick-up;JS4:2021:2026:SUV",
+"neta|Neta|Chine|Hozon|CN|V:2020:2026:SUV urbain électrique;S:2022:2026:Berline électrique;U:2019:2024:SUV électrique;GT:2023:2026:Coupé électrique",
+"leapmotor|Leapmotor|Chine|Leapmotor|CN|C10:2024:2026:SUV électrique;C11:2021:2026:SUV électrique;T03:2021:2026:Citadine électrique;C01:2022:2026:Berline électrique;B10:2025:2027:SUV électrique",
+"avatr|Avatr|Chine|Changan-CATL|CN|11:2022:2026:SUV électrique;12:2023:2026:Berline électrique;07:2024:2026:SUV électrique;06:2025:2027:SUV électrique",
+"xiaomi|Xiaomi|Chine|Xiaomi|CN|SU7:2024:2027:Berline électrique;YU7:2025:2027:SUV électrique",
+// ---------- AUTRES ASIE (12) ----------
+"vinfast|VinFast|Vietnam|Vingroup|ASIA|VF 5:2023:2026:SUV urbain électrique;VF 6:2024:2026:SUV électrique;VF 7:2024:2026:SUV électrique;VF 8:2022:2026:SUV électrique;VF 9:2024:2026:SUV électrique 7 places;VF 3:2024:2026:Micro-SUV électrique",
+"proton|Proton|Malaisie|Geely|ASIA|Saga:2019:2026:Citadine;Persona:2019:2026:Berline;X50:2020:2026:SUV urbain;X70:2019:2026:SUV compact;X90:2022:2026:SUV 7 places;e.MAS 7:2024:2026:SUV électrique",
+"perodua|Perodua|Malaisie|Daihatsu|ASIA|Axia:2023:2026:Citadine;Myvi:2017:2026:Citadine;Bezza:2016:2026:Berline;Ativa:2021:2026:SUV urbain;Alza:2022:2026:Monospace",
+"tata|Tata|Inde|Tata|ASIA|Tiago:2016:2026:Citadine;Altroz:2020:2026:Citadine premium;Nexon:2024:2026:SUV urbain;Harrier:2023:2026:SUV;Safari:2021:2026:SUV 7 places;Curvv:2024:2026:SUV coupé;Punch:2021:2026:SUV urbain",
+"mahindra|Mahindra|Inde|Mahindra|ASIA|XUV400:2023:2026:SUV électrique;XUV700:2021:2026:SUV;Thar:2020:2026:Tout-terrain;Scorpio-N:2022:2026:Tout-terrain;BE 6:2025:2027:SUV électrique;XEV 9e:2025:2027:SUV électrique",
+"maruti|Maruti Suzuki|Inde|Suzuki|ASIA|Swift:2024:2026:Citadine;Baleno:2022:2026:Citadine premium;Brezza:2022:2026:SUV urbain;Grand Vitara:2022:2026:SUV compact;Jimny:2023:2026:Tout-terrain;Fronx:2023:2026:SUV coupé",
+"ashok|Ashok Leyland|Inde|Hinduja|ASIA|Dost:2011:2026:Utilitaire;Partner:2015:2026:Utilitaire",
+"ikco|Iran Khodro|Iran|Indépendant|ASIA|Samand:2006:2020:Berline;Dena:2015:2026:Berline;Tara:2021:2026:Berline;Runna:2010:2020:Berline",
+"saipa|Saipa|Iran|Indépendant|ASIA|Quick:2017:2026:Citadine;Shahin:2021:2026:Berline;Saina:2014:2026:Citadine",
+"togg|Togg|Turquie|Indépendant|ASIA|T10X:2023:2026:SUV électrique;T10F:2025:2027:Berline électrique",
+"karsan|Karsan|Turquie|Indépendant|ASIA|Jest Electric:2019:2026:Utilitaire électrique;e-ATA:2022:2026:Bus électrique",
+"anadol|Anadol|Turquie|Indépendant|ASIA|A1:2006:2008:Berline;A2:2006:2008:Berline",
+// ---------- AMÉRIQUE (16) ----------
+"ford|Ford|États-Unis|Ford|AM|Fiesta:2017:2023:Citadine;Focus:2018:2025:Compacte;Mondeo:2014:2022:Berline;Puma:2019:2026:SUV urbain;Kuga:2019:2026:SUV compact;Explorer:2020:2026:SUV;Edge:2016:2023:SUV premium;Tourneo Connect:2013:2026:Ludospace;Tourneo Custom:2023:2026:Monospace;Transit:2019:2026:Utilitaire;Ranger:2022:2026:Pick-up;Mustang:2023:2026:Sportive;Mustang Mach-E:2021:2026:SUV électrique;F-150 Lightning:2022:2026:Pick-up électrique;Bronco:2021:2026:Tout-terrain;EcoSport:2013:2022:SUV urbain;Galaxy:2006:2023:Monospace;S-Max:2006:2023:Monospace",
+"chevrolet|Chevrolet|États-Unis|GM|AM|Spark:2010:2022:Citadine;Cruze:2009:2019:Compacte;Malibu:2016:2024:Berline;Camaro:2016:2024:Sportive;Corvette:2020:2026:Supersportive;Equinox:2024:2026:SUV;Blazer:2019:2026:SUV;Traverse:2024:2026:SUV 7 places;Tahoe:2021:2026:SUV luxe;Silverado:2022:2026:Pick-up;Bolt EV:2017:2023:Citadine électrique;Bolt EUV:2022:2023:SUV électrique;Equinox EV:2024:2026:SUV électrique;Blazer EV:2024:2026:SUV électrique",
+"gmc|GMC|États-Unis|GM|AM|Terrain:2025:2026:SUV;Acadia:2024:2026:SUV 7 places;Yukon:2021:2026:SUV luxe;Sierra:2022:2026:Pick-up;Canyon:2023:2026:Pick-up;Hummer EV:2022:2026:Pick-up électrique",
+"cadillac|Cadillac|États-Unis|GM|AM|CT4:2020:2026:Berline premium;CT5:2020:2026:Berline premium;XT4:2019:2026:SUV premium;XT5:2024:2026:SUV premium;XT6:2020:2026:SUV luxe;Escalade:2021:2026:SUV luxe;Lyriq:2022:2026:SUV électrique;Celestiq:2024:2026:Berline électrique ultra-luxe;Optiq:2024:2026:SUV électrique",
+"buick|Buick|États-Unis|GM|AM|Encore:2024:2026:SUV;Envision:2021:2026:SUV premium;Enclave:2025:2026:SUV luxe;Envista:2024:2026:SUV coupé",
+"lincoln|Lincoln|États-Unis|Ford|AM|Corsair:2019:2026:SUV premium;Nautilus:2024:2026:SUV premium;Aviator:2019:2026:SUV luxe;Navigator:2017:2026:SUV luxe",
+"chrysler|Chrysler|États-Unis|Stellantis|AM|Pacifica:2016:2026:Monospace;300:2011:2023:Berline;Voyager:2020:2026:Monospace",
+"dodge|Dodge|États-Unis|Stellantis|AM|Challenger:2008:2023:Sportive;Charger:2024:2026:Berline sportive électrique;Durango:2024:2026:SUV;Hornet:2023:2026:SUV urbain",
+"jeep|Jeep|États-Unis|Stellantis|AM|Renegade:2014:2026:SUV urbain;Compass:2017:2026:SUV compact;Cherokee:2013:2023:SUV;Grand Cherokee:2021:2026:SUV premium;Wrangler:2017:2026:Tout-terrain;Gladiator:2019:2026:Pick-up;Avenger:2022:2026:SUV urbain;Wagoneer S:2024:2026:SUV électrique;Recon:2025:2027:SUV électrique",
+"ram|RAM|États-Unis|Stellantis|AM|1500:2019:2026:Pick-up;2500:2019:2026:Pick-up;3500:2019:2026:Pick-up;ProMaster:2013:2026:Utilitaire;1500 REV:2025:2027:Pick-up électrique",
+"tesla|Tesla|États-Unis|Tesla|AM|Model 3:2017:2026:Berline électrique;Model Y:2020:2026:SUV électrique;Model S:2012:2026:Berline électrique luxe;Model X:2015:2026:SUV électrique luxe;Cybertruck:2023:2026:Pick-up électrique;Semi:2023:2026:Camion électrique;Roadster:2025:2027:Roadster électrique",
+"rivian|Rivian|États-Unis|Rivian|AM|R1T:2021:2026:Pick-up électrique;R1S:2022:2026:SUV électrique;R2:2026:2027:SUV électrique;R3:2026:2027:SUV urbain électrique",
+"lucid|Lucid|États-Unis|Lucid|AM|Air:2021:2026:Berline électrique luxe;Gravity:2024:2026:SUV électrique luxe",
+"fisker|Fisker|États-Unis|Indépendant|AM|Ocean:2023:2024:SUV électrique;Karma:2011:2016:Berline hybride",
+"karma|Karma|États-Unis|Indépendant|AM|GS-6:2020:2024:Berline hybride;Revero:2016:2024:Berline hybride;GSe-6:2021:2024:Berline électrique",
+"canoo|Canoo|États-Unis|Indépendant|AM|Lifestyle Vehicle:2023:2025:Monospace électrique;Pickup:2023:2025:Pick-up électrique",
+// ---------- AUSTRALIE (3) ----------
+"holden|Holden|Australie|GM|AUS|Commodore:2018:2020:Berline;Colorado:2012:2020:Pick-up;Astra:2015:2020:Compacte",
+"fpv|FPV|Australie|Ford|AUS|GT:2008:2014:Sportive;F6:2008:2014:Berline sportive",
+"bolwell|Bolwell|Australie|Indépendant|AUS|Nagari:2009:2018:Sportive;MK X:2015:2020:Sportive",
+// ---------- AMÉRIQUE SUD (4) ----------
+"troller|Troller|Brésil|Ford|AMSUD|T4:2009:2021:Tout-terrain;TX4:2014:2021:Tout-terrain",
+"caoa|Caoa Chery|Brésil|Chery|AMSUD|Tiggo 8:2020:2026:SUV 7 places;Tiggo 7:2019:2026:SUV compact;Arrizo 6:2020:2026:Berline",
+"agrale|Agrale|Brésil|Indépendant|AMSUD|Marruá:2006:2020:Tout-terrain;SXT:2015:2024:Utilitaire",
+"tac|TAC|Brésil|Indépendant|AMSUD|Stark:2009:2016:Tout-terrain",
+// ---------- AFRIQUE (2) ----------
+"laraki|Laraki|Maroc|Indépendant|AF|Epitome:2013:2017:Supersportive;Fulgura:2006:2010:Supersportive",
+"wallys|Wallys|Tunisie|Indépendant|AF|Iris:2016:2026:Tout-terrain léger;Car:2018:2026:Utilitaire léger",
+// ---------- NICHE / HYPERCAR (14) ----------
+"rimac|Rimac|Croatie|Indépendant|NICHE|Nevera:2021:2026:Hypercar électrique;Concept_One:2013:2016:Hypercar électrique",
+"pininfarina|Pininfarina|Italie|Mahindra|NICHE|Battista:2022:2026:Hypercar électrique;B95:2024:2027:Speedster électrique",
+"gordon_murray|Gordon Murray|Royaume-Uni|Indépendant|NICHE|T.50:2022:2026:Hypercar;T.33:2024:2027:Supersportive",
+"czinger|Czinger|États-Unis|Indépendant|NICHE|21C:2023:2026:Hypercar hybride",
+"ssc|SSC|États-Unis|Indépendant|NICHE|Tuatara:2020:2026:Hypercar",
+"hennessey|Hennessey|États-Unis|Indépendant|NICHE|Venom F5:2022:2026:Hypercar;Venom GT:2011:2017:Hypercar",
+"rezvani|Rezvani|États-Unis|Indépendant|NICHE|Beast:2015:2024:Roadster;Tank:2020:2026:Tout-terrain;Vengeance:2022:2026:SUV blindé",
+"panoz|Panoz|États-Unis|Indépendant|NICHE|Avezzano:2017:2024:Sportive;Esperante:2006:2010:Sportive",
+"saleen|Saleen|États-Unis|Indépendant|NICHE|S1:2018:2024:Sportive;S7:2006:2010:Supersportive",
+"shelby|Shelby|États-Unis|Indépendant|NICHE|GT500:2007:2014:Sportive;Super Snake:2015:2026:Sportive;GT350:2015:2020:Sportive",
+"vector|Vector|États-Unis|Indépendant|NICHE|W8:2006:2009:Supersportive;M12:2006:2009:Supersportive",
+"mosler|Mosler|États-Unis|Indépendant|NICHE|MT900:2006:2013:Supersportive;Raptor:2006:2010:Supersportive",
+"drako|Drako|États-Unis|Indépendant|NICHE|GTE:2021:2025:Berline électrique",
+"bollinger|Bollinger|États-Unis|Indépendant|NICHE|B1:2023:2026:SUV électrique;B2:2023:2026:Pick-up électrique;B4:2024:2026:Utilitaire électrique"
+];
+
+function parse() {
+  const out = [];
+  RAW.forEach(line => {
+    const p = line.split("|");
+    const models = {};
+    (p[5] || "").split(";").forEach(c => {
+      if (!c) return;
+      const q = c.split(":");
+      models[q[0]] = { years: [parseInt(q[1], 10), parseInt(q[2], 10)], segment: q[3], phase: 1 };
+    });
+    out.push({ id: p[0], name: p[1], country: p[2], group: p[3], region: p[4], models: models });
+  });
+  return out;
+}
+global.MD_CATALOG180 = parse();
+global.MD_CATALOG_COUNT = global.MD_CATALOG180.length;
+})(window);
