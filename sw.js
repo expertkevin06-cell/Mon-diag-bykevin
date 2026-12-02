@@ -7,7 +7,6 @@ const urlsToCache = [
 ];
 
 self.addEventListener('install', event => {
-    console.log('[SW] Installation cache:', CACHE_NAME);
     event.waitUntil(
         caches.open(CACHE_NAME).then(cache => cache.addAll(urlsToCache))
     );
@@ -24,16 +23,13 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
-    if (event.request.url.includes('data.json') || 
-        event.request.url.includes('version.json')) {
-        event.respondWith(fetch(event.request));
+    if (event.request.url.includes('data/')) {
+        event.respondWith(
+            fetch(event.request).catch(() => caches.match(event.request))
+        );
     } else {
         event.respondWith(
             caches.match(event.request).then(r => r || fetch(event.request))
         );
     }
-});
-
-self.addEventListener('message', event => {
-    if (event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
