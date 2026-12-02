@@ -1,315 +1,204 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0a2540">
-    <title>Mon Diag - Diagnostic Automobile Professionnel</title>
-    <link rel="manifest" href="manifest.json">
-    <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2620/2620591.png">
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-    <style>
-        * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',system-ui,sans-serif; }
-        body {
-            background:url('https://images.unsplash.com/photo-1619725002198-6a689b72f41d?auto=format&fit=crop&w=1920&q=80') center/cover fixed;
-            min-height:100vh; color:#fff;
-        }
-        body::before {
-            content:''; position:fixed; inset:0;
-            background:linear-gradient(135deg,rgba(10,37,64,.92) 0%,rgba(26,74,122,.85) 50%,rgba(255,107,53,.7) 100%);
-            z-index:-1;
-        }
-        .container { max-width:1200px; margin:0 auto; padding:15px; }
-        .header {
-            text-align:center; padding:25px 15px; background:rgba(10,37,64,.95);
-            border-radius:20px; margin-bottom:20px; backdrop-filter:blur(15px);
-            box-shadow:0 10px 40px rgba(0,0,0,.4); border:1px solid rgba(255,107,53,.3);
-        }
-        .header h1 {
-            font-size:2.2em; background:linear-gradient(45deg,#ff6b35,#ffd700);
-            -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-            background-clip:text; margin-bottom:8px; font-weight:800;
-        }
-        .header p { color:#a0c4e8; font-size:1em; }
-        .nav-tabs { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:20px; }
-        .nav-tab {
-            padding:10px 18px; background:rgba(255,255,255,.1); border:2px solid rgba(255,255,255,.2);
-            border-radius:30px; color:#fff; cursor:pointer; transition:.3s; font-size:.9em; font-weight:600;
-        }
-        .nav-tab:hover,.nav-tab.active {
-            background:linear-gradient(45deg,#ff6b35,#ff8c42); border-color:#ff6b35;
-            transform:translateY(-2px); box-shadow:0 5px 15px rgba(255,107,53,.4);
-        }
-        .section {
-            background:rgba(255,255,255,.97); color:#333; border-radius:20px; padding:25px;
-            margin-bottom:20px; box-shadow:0 10px 40px rgba(0,0,0,.3); display:none;
-        }
-        .section.active { display:block; animation:fadeIn .4s; }
-        @keyframes fadeIn { from{opacity:0;transform:translateY(15px)} to{opacity:1;transform:translateY(0)} }
-        .section h2 { color:#0a2540; margin-bottom:20px; padding-bottom:10px; border-bottom:3px solid #ff6b35; font-size:1.6em; }
-        .section h3 { color:#0a2540; margin:20px 0 12px; font-size:1.2em; }
-        .form-group { margin-bottom:15px; }
-        .form-group label { display:block; font-weight:700; color:#0a2540; margin-bottom:6px; font-size:.95em; }
-        .form-group input,.form-group select,.form-group textarea {
-            width:100%; padding:12px; border:2px solid #e0e0e0; border-radius:10px;
-            font-size:1em; background:#f8f9fa; transition:.3s;
-        }
-        .form-group input:focus,.form-group select:focus,.form-group textarea:focus {
-            outline:none; border-color:#ff6b35; background:#fff; box-shadow:0 0 0 3px rgba(255,107,53,.15);
-        }
-        .btn {
-            padding:12px 24px; border:none; border-radius:30px; font-size:.95em; font-weight:700;
-            cursor:pointer; transition:.3s; margin:5px; text-transform:uppercase; letter-spacing:.5px;
-        }
-        .btn-primary { background:linear-gradient(45deg,#ff6b35,#ff8c42); color:#fff; }
-        .btn-success { background:#28a745; color:#fff; }
-        .btn-danger { background:#dc3545; color:#fff; }
-        .btn-secondary { background:#0a2540; color:#fff; }
-        .alert { padding:12px 15px; border-radius:10px; margin:12px 0; font-weight:600; }
-        .alert-info { background:#d1ecf1; color:#0c5460; border-left:4px solid #17a2b8; }
-        .alert-success { background:#d4edda; color:#155724; border-left:4px solid #28a745; }
-        .alert-warning { background:#fff3cd; color:#856404; border-left:4px solid #ffc107; }
-        .alert-danger { background:#f8d7da; color:#721c24; border-left:4px solid #dc3545; }
-        .login-box { max-width:400px; margin:40px auto; background:rgba(255,255,255,.97); padding:35px; border-radius:20px; }
-        .hidden { display:none !important; }
-        .panel {
-            background:#f8f9fa; border:2px solid #e0e0e0; border-radius:12px;
-            padding:18px; margin:14px 0;
-        }
-        .panel h4 { color:#0a2540; margin-bottom:10px; }
-        .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
-        .switch { display:flex; align-items:center; gap:10px; font-weight:600; color:#0a2540; }
-        .switch input { width:20px; height:20px; accent-color:#ff6b35; }
-        .stat-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-top:12px; }
-        .stat { background:#0a2540; color:#fff; border-radius:10px; padding:12px; text-align:center; }
-        .stat b { display:block; font-size:1.4em; color:#ffd700; }
-        #toast {
-            position:fixed; bottom:20px; left:50%; transform:translateX(-50%);
-            background:#0a2540; color:#fff; padding:14px 24px; border-radius:30px;
-            box-shadow:0 8px 30px rgba(0,0,0,.4); display:none; z-index:999; font-weight:600;
-        }
-        @media (max-width:768px){ .header h1{font-size:1.6em} .nav-tabs{flex-direction:column} .nav-tab{width:100%;text-align:center} }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0a2540">
+<title>Mon Diag - Diagnostic Automobile Professionnel</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2620/2620591.png">
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{background:url('https://images.unsplash.com/photo-1619725002198-6a689b72f41d?auto=format&fit=crop&w=1920&q=80') center/cover fixed;min-height:100vh;color:#fff}
+body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg,rgba(10,37,64,.92),rgba(26,74,122,.85) 50%,rgba(255,107,53,.7));z-index:-1}
+.container{max-width:1200px;margin:0 auto;padding:15px}
+.header{text-align:center;padding:25px 15px;background:rgba(10,37,64,.95);border-radius:20px;margin-bottom:20px;border:1px solid rgba(255,107,53,.3)}
+.header h1{font-size:2.2em;background:linear-gradient(45deg,#ff6b35,#ffd700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+.header p{color:#a0c4e8}
+.nav-tabs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:20px}
+.nav-tab{padding:10px 18px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.2);border-radius:30px;color:#fff;cursor:pointer;font-size:.9em;font-weight:600}
+.nav-tab.active{background:linear-gradient(45deg,#ff6b35,#ff8c42);border-color:#ff6b35}
+.section{background:rgba(255,255,255,.97);color:#333;border-radius:20px;padding:25px;margin-bottom:20px;display:none}
+.section.active{display:block}
+.section h2{color:#0a2540;border-bottom:3px solid #ff6b35;padding-bottom:10px;margin-bottom:20px}
+.section h3{color:#0a2540;margin:18px 0 10px}
+.form-group{margin-bottom:14px}
+.form-group label{display:block;font-weight:700;color:#0a2540;margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:2px solid #e0e0e0;border-radius:10px;background:#f8f9fa;font-size:1em}
+.btn{padding:12px 22px;border:none;border-radius:30px;font-weight:700;cursor:pointer;margin:4px;text-transform:uppercase;font-size:.9em}
+.btn-primary{background:linear-gradient(45deg,#ff6b35,#ff8c42);color:#fff}
+.btn-success{background:#28a745;color:#fff}
+.btn-danger{background:#dc3545;color:#fff}
+.btn-secondary{background:#0a2540;color:#fff}
+.alert{padding:12px 15px;border-radius:10px;margin:10px 0;font-weight:600}
+.alert-info{background:#d1ecf1;color:#0c5460;border-left:4px solid #17a2b8}
+.alert-success{background:#d4edda;color:#155724;border-left:4px solid #28a745}
+.alert-warning{background:#fff3cd;color:#856404;border-left:4px solid #ffc107}
+.alert-danger{background:#f8d7da;color:#721c24;border-left:4px solid #dc3545}
+.login-box{max-width:420px;margin:40px auto;background:rgba(255,255,255,.97);padding:32px;border-radius:20px;color:#333}
+.login-box h2{color:#0a2540;text-align:center;margin-bottom:20px}
+.hidden{display:none!important}
+.panel{background:#f8f9fa;border:2px solid #e0e0e0;border-radius:12px;padding:16px;margin:14px 0}
+.panel h4{color:#0a2540;margin-bottom:10px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.switch{display:flex;align-items:center;gap:10px;font-weight:600;color:#0a2540}
+.switch input{width:20px;height:20px;accent-color:#ff6b35}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.stat{background:#0a2540;color:#fff;border-radius:10px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.4em;color:#ffd700}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0a2540;color:#fff;padding:14px 24px;border-radius:30px;display:none;z-index:999;font-weight:600}
+.user-info{display:flex;justify-content:space-between;align-items:center;padding:12px;background:rgba(255,255,255,.15);border-radius:12px;margin-bottom:15px}
+.badge{padding:4px 10px;border-radius:15px;font-size:.75em;font-weight:700;margin-left:8px}
+@media(max-width:768px){.nav-tabs{flex-direction:column}.nav-tab{width:100%;text-align:center}}
+</style>
 </head>
 <body>
 <div id="toast"></div>
-
 <div class="container">
-    <div class="header">
-        <h1>🔧 Mon Diag</h1>
-        <p>Outil professionnel de diagnostic automobile — Méga-base 180 marques</p>
+  <div class="header"><h1>🔧 Mon Diag</h1><p>Méga-base 180 marques — Admin / Tiers — PDF — Mises à jour</p></div>
+
+  <!-- LOGIN -->
+  <div id="loginSection" class="login-box">
+    <h2>🔐 Connexion</h2>
+    <div class="alert alert-info">Admin : <b>admin</b> / <b>Kevin83600</b><br>Tiers : <b>votre prénom</b> / <b>Expert83</b></div>
+    <div class="form-group"><label>Identifiant (admin ou prénom)</label><input type="text" id="loginUsername"></div>
+    <div class="form-group"><label>Mot de passe</label><input type="password" id="loginPassword"></div>
+    <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Se connecter</button>
+    <button class="btn btn-secondary" style="width:100%" onclick="showAccessRequest()">📩 Demander un accès tiers</button>
+    <div id="loginMessage" style="margin-top:12px"></div>
+  </div>
+
+  <!-- APP -->
+  <div id="mainApp" class="hidden">
+    <div class="user-info">
+      <div><strong id="currentUserDisplay"></strong><span id="userBadge" class="badge"></span></div>
+      <button class="btn btn-danger" onclick="logout()">Déconnexion</button>
+    </div>
+    <div class="nav-tabs">
+      <div class="nav-tab active" onclick="showSection('diagnostic')">🚗 Diagnostic</div>
+      <div class="nav-tab" onclick="showSection('analysis')">🤖 Analyse</div>
+      <div class="nav-tab" onclick="showSection('database')">📋 Base</div>
+      <div class="nav-tab" onclick="showSection('updates')">🔄 Données & MAJ</div>
+      <div class="nav-tab admin-only hidden" onclick="showSection('admin')">👥 Supervision</div>
+      <div class="nav-tab" onclick="showSection('help')">❓ Aide</div>
     </div>
 
-    <!-- ==================== LOGIN ==================== -->
-    <div id="loginSection" class="login-box">
-        <h2>🔐 Connexion</h2>
-        <div class="form-group"><label>Utilisateur</label><input type="text" id="loginUsername" placeholder="Identifiant"></div>
-        <div class="form-group"><label>Mot de passe</label><input type="password" id="loginPassword" placeholder="Mot de passe"></div>
-        <button class="btn btn-primary" onclick="handleLogin()" style="width:100%">Se connecter</button>
-        <button class="btn btn-success" onclick="showAccessRequest()" style="width:100%;margin-top:10px">Demander un accès</button>
-        <div id="loginMessage" style="margin-top:15px"></div>
+    <!-- DIAGNOSTIC -->
+    <div id="diagnosticSection" class="section active">
+      <h2>🚗 Nouveau Diagnostic</h2>
+      <div class="form-group"><label>Marque</label><select id="brandSelect" onchange="MD_onBrand()"><option value="">-- Sélectionner --</option></select></div>
+      <div class="form-group"><label>Modèle</label><select id="modelSelect" onchange="MD_onModel()"><option value="">-- Marque d'abord --</option></select></div>
+      <div class="form-group"><label>Motorisation</label><select id="engineSelect"><option value="">-- Modèle d'abord --</option></select></div>
+      <div class="form-group"><label>VIN (optionnel)</label><input id="vinInput" maxlength="17"></div>
+      <div class="form-group"><label>Symptômes</label><textarea id="symptoms" rows="4"></textarea></div>
+      <div class="form-group"><label>Codes DTC (un par ligne)</label><textarea id="dtcCodes" rows="3"></textarea></div>
+      <button class="btn btn-primary" onclick="saveDiagnostic()">💾 Enregistrer</button>
+      <button class="btn btn-success" onclick="analyzeDiagnostic()">🤖 Analyser</button>
     </div>
 
-    <!-- ==================== APP ==================== -->
-    <div id="mainApp" class="hidden">
-        <div class="nav-tabs">
-            <div class="nav-tab active" onclick="showSection('diagnostic')">🚗 Diagnostic</div>
-            <div class="nav-tab" onclick="showSection('analysis')">🤖 Analyse IA</div>
-            <div class="nav-tab" onclick="showSection('database')">📋 Base</div>
-            <div class="nav-tab" onclick="showSection('updates')">🔄 Données & MAJ</div>
-            <div class="nav-tab" onclick="showSection('help')">❓ Aide</div>
-        </div>
-
-        <!-- ========== DIAGNOSTIC ========== -->
-        <div id="diagnosticSection" class="section active">
-            <h2>🚗 Nouveau Diagnostic</h2>
-            <div class="alert alert-info">Sélectionnez le véhicule, décrivez les symptômes, puis analysez.</div>
-
-            <h3>🔍 Identification du véhicule</h3>
-            <div class="form-group"><label>Marque</label>
-                <select id="brandSelect" onchange="MD_onBrand()"><option value="">-- Sélectionner --</option></select>
-            </div>
-            <div class="form-group"><label>Modèle</label>
-                <select id="modelSelect" onchange="MD_onModel()"><option value="">-- Sélectionner une marque --</option></select>
-            </div>
-            <div class="form-group"><label>Motorisation</label>
-                <select id="engineSelect"><option value="">-- Sélectionner un modèle --</option></select>
-            </div>
-            <div class="form-group"><label>Numéro VIN (optionnel)</label>
-                <input type="text" id="vinInput" placeholder="17 caractères" maxlength="17">
-            </div>
-
-            <h3>⚠️ Symptômes & Codes</h3>
-            <div class="form-group"><label>Symptôme principal</label>
-                <textarea id="symptoms" rows="4" placeholder="Décrivez le problème..."></textarea>
-            </div>
-            <div class="form-group"><label>Codes défaut (DTC), un par ligne</label>
-                <textarea id="dtcCodes" rows="3" placeholder="Ex: P0300&#10;P0171"></textarea>
-            </div>
-
-            <button class="btn btn-primary" onclick="saveDiagnostic()">💾 Enregistrer</button>
-            <button class="btn btn-success" onclick="analyzeDiagnostic()">🤖 Analyser</button>
-        </div>
-
-        <!-- ========== ANALYSIS ========== -->
-        <div id="analysisSection" class="section">
-            <h2>🤖 Analyse IA</h2>
-            <div id="analysisResult"></div>
-        </div>
-
-        <!-- ========== DATABASE ========== -->
-        <div id="databaseSection" class="section">
-            <h2>📋 Base de Données</h2>
-            <div id="databaseStats"></div>
-        </div>
-
-        <!-- ========== UPDATES / IMPORT-EXPORT ========== -->
-        <div id="updatesSection" class="section">
-            <h2>🔄 Données & Mises à jour</h2>
-
-            <!-- Statut MAJ -->
-            <div class="panel">
-                <h4>📅 État des mises à jour</h4>
-                <div id="updStatus" class="alert alert-info">Chargement…</div>
-                <div class="row">
-                    <span><strong>Dernière MAJ :</strong> <span id="updLast">—</span></span>
-                    <span><strong>Prochaine MAJ auto :</strong> <span id="updNext">—</span></span>
-                </div>
-                <div class="row" style="margin-top:12px">
-                    <label class="switch">
-                        <input type="checkbox" id="updAutoToggle" onchange="MD_setAuto(this.checked)">
-                        Mise à jour automatique tous les 15 jours
-                    </label>
-                </div>
-                <div class="row" style="margin-top:12px">
-                    <button class="btn btn-primary" onclick="MD_forceUpdate()">⬆️ Forcer la mise à jour manuelle</button>
-                    <button class="btn btn-secondary" onclick="MD_renderUpdatePanel()">🔁 Rafraîchir l'affichage</button>
-                </div>
-            </div>
-
-            <!-- Export -->
-            <div class="panel">
-                <h4>📤 Export des données</h4>
-                <div class="row">
-                    <button class="btn btn-success" onclick="MD_exportJSON()">⬇️ Export JSON complet</button>
-                    <select id="exportType" style="padding:10px;border-radius:10px;border:2px solid #e0e0e0">
-                        <option value="brands">Marques + Modèles (CSV)</option>
-                        <option value="engines">Motorisations (CSV)</option>
-                        <option value="faults">Pannes (CSV)</option>
-                        <option value="tsb">TSB / Rappels (CSV)</option>
-                    </select>
-                    <button class="btn btn-success" onclick="MD_exportCSV()">⬇️ Export CSV</button>
-                </div>
-            </div>
-
-            <!-- Import (admin) -->
-            <div class="panel admin-only hidden">
-                <h4>📥 Import des données (Administrateur)</h4>
-                <div class="alert alert-warning">L'import fusionne les données dans la base locale de l'appareil. Réservé à l'administrateur.</div>
-                <div class="row">
-                    <label class="btn btn-primary" style="cursor:pointer">
-                        📄 Importer un JSON
-                        <input type="file" id="importJSONFile" accept=".json" style="display:none" onchange="MD_importJSON(this)">
-                    </label>
-                    <label class="btn btn-primary" style="cursor:pointer">
-                        📊 Importer un CSV (marques/modèles)
-                        <input type="file" id="importCSVFile" accept=".csv" style="display:none" onchange="MD_importCSV(this)">
-                    </label>
-                </div>
-                <div id="importReport" style="margin-top:10px"></div>
-            </div>
-        </div>
-
-        <!-- ========== HELP ========== -->
-        <div id="helpSection" class="section">
-            <h2>❓ Aide</h2>
-            <div class="alert alert-info">
-                <strong>Mises à jour :</strong> la case « automatique » recharge la méga-base tous les 15 jours.
-                Le bouton « forcer » recharge immédiatement.<br>
-                <strong>Import/Export :</strong> exportez la base en JSON/CSV, réimportez un JSON exporté pour la restaurer ou la transférer.
-            </div>
-        </div>
+    <!-- ANALYSIS -->
+    <div id="analysisSection" class="section">
+      <h2>🤖 Analyse & Rapport</h2>
+      <div id="analysisResult"></div>
+      <button class="btn btn-primary" onclick="MD_generatePDF()">📄 Générer le PDF (tous utilisateurs)</button>
     </div>
+
+    <!-- DATABASE -->
+    <div id="databaseSection" class="section"><h2>📋 Base</h2><div id="databaseStats"></div></div>
+
+    <!-- UPDATES -->
+    <div id="updatesSection" class="section">
+      <h2>🔄 Données & Mises à jour</h2>
+      <div class="panel">
+        <h4>📅 Mises à jour</h4>
+        <div id="updStatus" class="alert alert-info">Chargement…</div>
+        <div class="row"><span>Dernière MAJ : <b id="updLast">—</b></span><span>Prochaine auto : <b id="updNext">—</b></span></div>
+        <div class="row" style="margin-top:10px">
+          <label class="switch"><input type="checkbox" id="updAutoToggle" onchange="MD_setAuto(this.checked)"> MAJ auto (15 jours)</label>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn btn-primary" onclick="MD_forceUpdate()">⬆️ MAJ manuelle</button>
+        </div>
+      </div>
+      <div class="panel admin-only hidden">
+        <h4>📤 Export (ADMIN uniquement)</h4>
+        <div class="row">
+          <button class="btn btn-success" onclick="MD_exportJSON()">Export JSON</button>
+          <select id="exportType"><option value="brands">Marques CSV</option><option value="engines">Motorisations CSV</option><option value="faults">Pannes CSV</option><option value="tsb">TSB CSV</option></select>
+          <button class="btn btn-success" onclick="MD_exportCSV()">Export CSV</button>
+        </div>
+        <h4 style="margin-top:14px">📥 Import (ADMIN uniquement)</h4>
+        <div class="row">
+          <label class="btn btn-primary" style="cursor:pointer">Import JSON<input type="file" id="importJSONFile" accept=".json" style="display:none" onchange="MD_importJSON(this)"></label>
+          <label class="btn btn-primary" style="cursor:pointer">Import CSV<input type="file" id="importCSVFile" accept=".csv" style="display:none" onchange="MD_importCSV(this)"></label>
+        </div>
+        <div id="importReport"></div>
+      </div>
+    </div>
+
+    <!-- ADMIN -->
+    <div id="adminSection" class="section admin-only hidden">
+      <h2>👥 Supervision des tiers & diffusion</h2>
+      <div id="adminStats"></div>
+      <div class="panel">
+        <h4>📡 Diffusion de la base aux tiers</h4>
+        <p id="pubRev" style="color:#0a2540;font-weight:600"></p>
+        <button class="btn btn-primary" onclick="MD_publishPrompt()">📡 Diffuser la mise à jour aux tiers</button>
+      </div>
+      <div class="panel">
+        <h4>🧑‍🤝‍🧑 Gestion des tiers (autoriser / révoquer)</h4>
+        <div id="tiersTable"></div>
+      </div>
+    </div>
+
+    <!-- HELP -->
+    <div id="helpSection" class="section">
+      <h2>❓ Aide</h2>
+      <div class="alert alert-info">Tiers : connexion par <b>prénom</b> + mot de passe <b>Expert83</b> (lecture seule, PDF autorisé).<br>
+      Admin : <b>admin</b> / <b>Kevin83600</b> (import/export, contrôle tiers, diffusion).<br>
+      PDF : accessible à tous depuis l'onglet Analyse.</div>
+    </div>
+  </div>
 </div>
 
-<!-- ==================== SCRIPTS ==================== -->
 <script src="js/megaloader.js"></script>
 <script src="js/updates.js"></script>
 <script src="js/importexport.js"></script>
 <script src="app.js"></script>
 <script>
-/* ========== GLUE : sélecteurs Marque→Modèle→Motorisation + init panneau ========== */
+/* Glue UI : sélecteurs + bootstrap */
 function MD_onBrand(){
-    const bid = document.getElementById('brandSelect').value;
-    const msel = document.getElementById('modelSelect');
-    const esel = document.getElementById('engineSelect');
-    msel.innerHTML = '<option value="">-- Sélectionner --</option>';
-    esel.innerHTML = '<option value="">-- Sélectionner un modèle --</option>';
-    if(!bid) return;
-    const models = MegaBase.models(bid);
-    for(const mn in models){
-        const m = models[mn];
-        const o = document.createElement('option');
-        o.value = mn;
-        o.textContent = mn + ' (' + m.years[0] + '-' + m.years[1] + ') ' + m.segment;
-        msel.appendChild(o);
-    }
+  const bid=document.getElementById('brandSelect').value;
+  const ms=document.getElementById('modelSelect'), es=document.getElementById('engineSelect');
+  ms.innerHTML='<option value="">-- Sélectionner --</option>'; es.innerHTML='<option value="">-- Modèle d\'abord --</option>';
+  if(!bid)return;
+  const models=MegaBase.models(bid);
+  for(const mn in models){const m=models[mn];const o=document.createElement('option');o.value=mn;o.textContent=mn+' ('+m.years[0]+'-'+m.years[1]+') '+m.segment;ms.appendChild(o);}
 }
 function MD_onModel(){
-    const bid = document.getElementById('brandSelect').value;
-    const mn  = document.getElementById('modelSelect').value;
-    const esel = document.getElementById('engineSelect');
-    esel.innerHTML = '<option value="">-- Sélectionner --</option>';
-    if(!bid || !mn) return;
-    const engs = MegaBase.engines(bid, mn);
-    for(const e of engs){
-        const o = document.createElement('option');
-        o.value = e.code;
-        o.textContent = e.name + ' — ' + e.power + ' ch (' + e.fuel + ')';
-        o.dataset.engine = JSON.stringify(e);
-        esel.appendChild(o);
-    }
+  const bid=document.getElementById('brandSelect').value, mn=document.getElementById('modelSelect').value;
+  const es=document.getElementById('engineSelect');
+  es.innerHTML='<option value="">-- Sélectionner --</option>';
+  if(!bid||!mn)return;
+  MegaBase.engines(bid,mn).forEach(e=>{const o=document.createElement('option');o.value=e.code;o.textContent=e.name+' — '+e.power+' ch ('+e.fuel+')';o.dataset.engine=JSON.stringify(e);es.appendChild(o);});
 }
 function MD_fillBrands(){
-    const sel = document.getElementById('brandSelect');
-    sel.innerHTML = '<option value="">-- Sélectionner --</option>';
-    const mega = MegaBase.get();
-    if(!mega) return;
-    for(const region in mega.brandsByRegion){
-        const grp = document.createElement('optgroup');
-        grp.label = 'Région ' + region;
-        for(const bid of mega.brandsByRegion[region]){
-            const b = mega.brands[bid];
-            const o = document.createElement('option');
-            o.value = bid; o.textContent = b.name + ' (' + b.country + ')';
-            grp.appendChild(o);
-        }
-        sel.appendChild(grp);
-    }
+  const sel=document.getElementById('brandSelect');sel.innerHTML='<option value="">-- Sélectionner --</option>';
+  const mega=MegaBase.get();if(!mega)return;
+  for(const r in mega.brandsByRegion){const g=document.createElement('optgroup');g.label='Région '+r;
+    mega.brandsByRegion[r].forEach(bid=>{const b=mega.brands[bid];const o=document.createElement('option');o.value=bid;o.textContent=b.name+' ('+b.country+')';g.appendChild(o);});
+    sel.appendChild(g);}
 }
 function MD_fillStats(){
-    const s = MegaBase.stats();
-    const div = document.getElementById('databaseStats');
-    if(!s || !div) return;
-    div.innerHTML =
-        '<div class="stat-grid">' +
-        '<div class="stat"><b>'+s.brands+'</b>Marques</div>' +
-        '<div class="stat"><b>'+s.models+'</b>Modèles</div>' +
-        '<div class="stat"><b>'+s.engines+'</b>Motorisations</div>' +
-        '<div class="stat"><b>'+s.faults+'</b>Pannes</div>' +
-        '<div class="stat"><b>'+s.tsb+'</b>TSB/Rappels</div>' +
-        '</div>';
+  const s=MegaBase.stats(),d=document.getElementById('databaseStats');if(!s||!d)return;
+  d.innerHTML='<div class="stat-grid"><div class="stat"><b>'+s.brands+'</b>Marques</div><div class="stat"><b>'+s.models+'</b>Modèles</div><div class="stat"><b>'+s.engines+'</b>Motorisations</div><div class="stat"><b>'+s.faults+'</b>Pannes</div><div class="stat"><b>'+s.tsb+'</b>TSB</div></div>';
 }
-/* Au chargement : init méga-base puis panneau + sélecteurs + check auto 15j */
-window.addEventListener('DOMContentLoaded', async function(){
-    try{
-        await MegaBase.init();
-        MD_fillBrands();
-        MD_fillStats();
-    }catch(e){ console.error('MegaBase:', e); }
-    MD_renderUpdatePanel();
-    MD_checkAutoUpdate();   // déclenche la MAJ auto si ≥15 jours
+window.addEventListener('DOMContentLoaded',async function(){
+  try{await MegaBase.init();MD_fillBrands();MD_fillStats();}catch(e){console.error(e);}
+  MD_renderUpdatePanel(); MD_checkAutoUpdate(); MD_checkPublication(); MD_applyIOGates();
 });
 </script>
 </body>
