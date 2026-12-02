@@ -1,21 +1,16 @@
 {
-    "name": "Mon Diag",
-    "short_name": "Mon Diag",
-    "description": "Outil professionnel de diagnostic automobile avec IA",
-    "start_url": "/mon-diag/index.html",
-    "display": "standalone",
-    "background_color": "#0a2540",
-    "theme_color": "#ff6b35",
-    "icons": [
-        {
-            "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png",
-            "sizes": "192x192",
-            "type": "image/png"
-        },
-        {
-            "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png",
-            "sizes": "512x512",
-            "type": "image/png"
-        }
-    ]
+  "name": "Mon Diag",
+  "short_name": "Mon Diag",
+  "description": "Diagnostic automobile : 180 marques, motorisations réelles, ≥20000 fiches corrélées, TSB/rappels, plans d'entretien.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a2540",
+  "theme_color": "#0a2540",
+  "lang": "fr",
+  "icons": [
+    { "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
 }
