@@ -1,0 +1,133 @@
+{
+  "version": "1.0.0",
+  "faults": {
+    "courroie_huile": {
+      "id": "F001",
+      "name": "Courroie de distribution dans l'huile",
+      "severity": "CRITIQUE",
+      "frequency": "Très fréquent",
+      "symptoms": [
+        "Voyant pression d'huile",
+        "Bruit de claquement moteur",
+        "Perte de puissance",
+        "Codes P0016, P0522"
+      ],
+      "causes": [
+        "Courroie désintégrée dans l'huile",
+        "Crépine d'huile colmatée",
+        "Chute de pression d'huile"
+      ],
+      "consequences": [
+        "Rayures cylindres",
+        "Destruction turbo",
+        "Casse moteur"
+      ],
+      "solutions": [
+        "Remplacement URGENT kit distribution",
+        "Nettoyage complet circuit huile",
+        "Remplacement pompe à huile",
+        "Huile 0W30 C2 OBLIGATOIRE"
+      ],
+      "cost": "800-4000€",
+      "affected_brands": ["Peugeot", "Citroën", "DS", "Opel", "Ford"],
+      "affected_engines": ["1.2 PureTech", "1.0 EcoBoost"]
+    },
+    "adblue": {
+      "id": "F002",
+      "name": "Système AdBlue défaillant",
+      "severity": "Élevée",
+      "frequency": "Très fréquent",
+      "symptoms": [
+        "Voyant AdBlue",
+        "Compte à rebours démarrage",
+        "Code P2458",
+        "Mode dégradé"
+      ],
+      "causes": [
+        "Pompe AdBlue cristallisée",
+        "Injecteur urée bouché",
+        "Capteur NOx défaillant"
+      ],
+      "solutions": [
+        "Remplacement pompe AdBlue",
+        "Remplacement injecteur urée",
+        "Diagnostic avec outil constructeur"
+      ],
+      "cost": "400-1500€",
+      "affected_brands": ["Peugeot", "Citroën", "Renault", "Volkswagen", "BMW", "Mercedes"],
+      "affected_engines": ["BlueHDi", "TDI", "dCi", "OM654"]
+    },
+    "bougies_defectueuses": {
+      "id": "F003",
+      "name": "Bougies d'allumage défectueuses (TSB 21.07.2026)",
+      "severity": "Moyenne",
+      "frequency": "Fréquent",
+      "symptoms": [
+        "Voyant moteur",
+        "Ratés d'allumage",
+        "Codes P0300-P0304",
+        "À-coups accélération"
+      ],
+      "causes": [
+        "Écartement électrode incorrect en sortie d'usine"
+      ],
+      "solutions": [
+        "REMPLACEMENT GRATUIT selon TSB STELLANTIS-TSB-2026-07-21-001",
+        "Bougies NGK ou Bosch spécifiques"
+      ],
+      "cost": "0€ (TSB)",
+      "affected_brands": ["Peugeot", "Citroën", "DS", "Opel"],
+      "affected_engines": ["1.2 PureTech"]
+    },
+    "fap_colmate": {
+      "id": "F004",
+      "name": "Filtre à particules (FAP) colmaté",
+      "severity": "Élevée",
+      "frequency": "Fréquent",
+      "symptoms": [
+        "Voyant FAP",
+        "Mode dégradé",
+        "Régénération impossible",
+        "Code P2463"
+      ],
+      "causes": [
+        "Conduite urbaine exclusive",
+        "Capteur pression différentiel HS",
+        "Encrassement progressif"
+      ],
+      "solutions": [
+        "Régénération forcée Diagbox",
+        "Nettoyage FAP additif",
+        "Remplacement FAP (1200-2500€)"
+      ],
+      "cost": "200-2500€",
+      "affected_brands": ["Peugeot", "Citroën", "Renault", "Volkswagen"],
+      "affected_engines": ["BlueHDi", "dCi", "TDI"]
+    },
+    "batterie_hv": {
+      "id": "F005",
+      "name": "Défaut batterie haute tension",
+      "severity": "Élevée",
+      "frequency": "Moyen",
+      "symptoms": [
+        "Perte autonomie",
+        "Voyant batterie",
+        "Charge impossible",
+        "Mode dégradé"
+      ],
+      "causes": [
+        "Cellules défaillantes",
+        "BMS défaillant",
+        "Système thermique défectueux"
+      ],
+      "solutions": [
+        "Diagnostic batterie HV",
+        "Remplacement module défaillant",
+        "Équilibrage cellules"
+      ],
+      "cost": "2000-15000€",
+      "affected_brands": ["Tesla", "Peugeot", "Citroën", "Volkswagen", "BMW", "Mercedes"],
+      "affected_engines": ["Électrique", "Hybride rechargeable"]
+    }
+  }
+}
