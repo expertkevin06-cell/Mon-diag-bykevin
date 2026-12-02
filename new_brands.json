@@ -1,0 +1,10 @@
+{
+  "id": "lexus_china",
+  "name": "Lexus China",
+  "country": "Chine",
+  "group": "Toyota",
+  "logo": "🇨🇳",
+  "models": {
+    "ES": {"years": [2018, 2026], "segment": "Berline premium", "phase": 7}
+  }
+}
