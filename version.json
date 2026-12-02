@@ -1,0 +1,22 @@
+{
+  "currentVersion": "1.0.0",
+  "lastUpdate": "2026-10-23T03:00:00Z",
+  "nextUpdate": "2026-10-30T03:00:00Z",
+  "updateFrequency": "weekly",
+  "changelog": [
+    {
+      "version": "1.0.0",
+      "date": "2026-10-23",
+      "changes": [
+        "Version initiale Mon Diag",
+        "13 marques intégrées",
+        "106 modèles documentés",
+        "115 motorisations référencées",
+        "8 rappels critiques intégrés",
+        "Système de mise à jour automatique hebdomadaire",
+        "Identification VIN et immatriculation",
+        "Contrôle d'accès admin/tiers via Firebase"
+      ]
+    }
+  ]
+}
