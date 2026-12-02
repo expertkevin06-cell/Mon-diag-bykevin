@@ -1,0 +1,45 @@
+{
+    "name": "Mon Diag",
+    "short_name": "Mon Diag",
+    "description": "Outil professionnel de diagnostic automobile avec IA, rappels constructeur et contrôle d'accès",
+    "start_url": "/mon-diag/index.html",
+    "scope": "/mon-diag/",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#0a2540",
+    "theme_color": "#ff6b35",
+    "categories": ["utilities", "business", "productivity"],
+    "lang": "fr",
+    "dir": "ltr",
+    "icons": [
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png",
+            "sizes": "192x192",
+            "type": "image/png",
+            "purpose": "any maskable"
+        },
+        {
+            "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ],
+    "screenshots": [
+        {
+            "src": "https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&w=1280&q=80",
+            "sizes": "1280x720",
+            "type": "image/jpeg",
+            "form_factor": "wide"
+        }
+    ],
+    "shortcuts": [
+        {
+            "name": "Nouveau diagnostic",
+            "short_name": "Diagnostic",
+            "description": "Créer un nouveau diagnostic",
+            "url": "/mon-diag/index.html",
+            "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png", "sizes": "96x96"}]
+        }
+    ]
+}
