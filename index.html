@@ -29,6 +29,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
 .btn{padding:12px 22px;border:none;border-radius:30px;font-weight:700;cursor:pointer;margin:4px;text-transform:uppercase;font-size:.9em}
 .btn-primary{background:linear-gradient(45deg,#ff6b35,#ff8c42);color:#fff}.btn-success{background:#28a745;color:#fff}
 .btn-danger{background:#dc3545;color:#fff}.btn-secondary{background:#0a2540;color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
 .alert{padding:12px;border-radius:10px;margin:10px 0;font-weight:600}
 .alert-info{background:#d1ecf1;color:#0c5460;border-left:4px solid #17a2b8}.alert-success{background:#d4edda;color:#155724;border-left:4px solid #28a745}
 .alert-warning{background:#fff3cd;color:#856404;border-left:4px solid #ffc107}.alert-danger{background:#f8d7da;color:#721c24;border-left:4px solid #dc3545}
@@ -48,7 +49,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
 <body>
 <div id="toast"></div>
 <div class="container">
-  <div class="header"><h1>🔧 Mon Diag</h1><p>180 marques · méga-mémoire · auto-vérification · auto-amplification</p></div>
+  <div class="header"><h1>🔧 Mon Diag</h1><p>180 marques · ~900 modèles · ~3 500 motorisations · ≥ 20 000 fiches corrélées</p></div>
 
   <div id="loginSection" class="login-box">
     <h2>🔐 Connexion sécurisée</h2>
@@ -66,6 +67,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
     <div class="nav-tabs">
       <div class="nav-tab active" onclick="showSection('diagnostic')">🚗 Diagnostic</div>
       <div class="nav-tab" onclick="showSection('analysis')">🤖 Analyse</div>
+      <div class="nav-tab" onclick="showSection('fiches')">📚 Fiches (20 000+)</div>
       <div class="nav-tab" onclick="showSection('database')">📋 Base</div>
       <div class="nav-tab" onclick="showSection('updates')">🔄 Données & MAJ</div>
       <div class="nav-tab admin-only hidden" onclick="showSection('admin')">👥 Supervision</div>
@@ -85,6 +87,21 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
 
     <div id="analysisSection" class="section"><h2>🤖 Analyse</h2><div id="analysisResult"></div>
       <button class="btn btn-primary" onclick="MD_generatePDF()">📄 PDF (tous)</button></div>
+
+    <div id="fichesSection" class="section">
+      <h2>📚 Navigateur de fiches détaillées</h2>
+      <div class="alert alert-info">Chaque fiche = marque × modèle × motorisation réelle × plage d'années × panne documentée (symptômes, causes, solutions, coûts, DTC, entretien). Les fiches « corrélation experte » sont à confirmer par VIN/TSB ; seules les références listées comme vérifiées proviennent de bulletins réels.</div>
+      <div class="row">
+        <input id="ficheSearch" placeholder="Rechercher (modèle, moteur, code, panne)…" style="flex:1;min-width:200px;padding:12px;border:2px solid #e0e0e0;border-radius:10px" oninput="MD_ficheSearch()">
+        <select id="ficheBrand" onchange="MD_ficheSearch()" style="padding:12px;border:2px solid #e0e0e0;border-radius:10px"><option value="">Toutes marques</option></select>
+        <select id="ficheSev" onchange="MD_ficheSearch()" style="padding:12px;border:2px solid #e0e0e0;border-radius:10px"><option value="">Toutes sévérités</option><option>CRITIQUE</option><option>Élevée</option><option>Moyenne</option></select>
+        <select id="ficheFuel" onchange="MD_ficheSearch()" style="padding:12px;border:2px solid #e0e0e0;border-radius:10px"><option value="">Tous carburants</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Hybride rechargeable</option><option>Électrique</option><option>GPL</option></select>
+      </div>
+      <div id="ficheInfo" style="margin:10px 0;font-weight:600;color:#0a2540"></div>
+      <div class="row"><button class="btn btn-secondary" id="fichePrev" onclick="MD_fichePage(-1)">← Précédent</button><button class="btn btn-secondary" id="ficheNext" onclick="MD_fichePage(1)">Suivant →</button></div>
+      <div id="ficheList"></div>
+      <div id="ficheDetail"></div>
+    </div>
 
     <div id="databaseSection" class="section"><h2>📋 Base</h2><div id="databaseStats"></div></div>
 
@@ -108,7 +125,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
       </div>
       <div class="panel admin-only hidden"><h4>📤 Import / Export (ADMIN)</h4>
         <div class="row"><button class="btn btn-success" onclick="MD_exportJSON()">Export JSON</button>
-          <select id="exportType"><option value="brands">Marques CSV</option><option value="engines">Moteurs CSV</option><option value="faults">Pannes CSV</option><option value="tsb">TSB CSV</option></select>
+          <select id="exportType"><option value="engines">Motorisations CSV</option></select>
           <button class="btn btn-success" onclick="MD_exportCSV()">Export CSV</button></div>
         <div class="row"><label class="btn btn-primary" style="cursor:pointer">Import JSON<input type="file" id="importJSONFile" accept=".json" style="display:none" onchange="MD_importJSON(this)"></label>
           <label class="btn btn-primary" style="cursor:pointer">Import CSV<input type="file" id="importCSVFile" accept=".csv" style="display:none" onchange="MD_importCSV(this)"></label></div>
