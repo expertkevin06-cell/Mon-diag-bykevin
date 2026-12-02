@@ -1,0 +1,32 @@
+{
+  "version": "1.0.0",
+  "maintenance": {
+    "peugeot": {
+      "208": {
+        "1.2 PureTech": {
+          "interval_km": 30000,
+          "interval_months": 24,
+          "oil_type": "0W30 C2",
+          "oil_capacity": 3.5,
+          "services": [
+            {
+              "km": 30000,
+              "operations": ["Vidange huile moteur", "Remplacement filtre à huile", "Contrôle niveaux"],
+              "cost": "150-200€"
+            },
+            {
+              "km": 60000,
+              "operations": ["Vidange + filtre huile", "Remplacement filtre à air", "Remplacement bougies", "Contrôle freins"],
+              "cost": "250-350€"
+            },
+            {
+              "km": 120000,
+              "operations": ["Vidange + filtres", "Courroie accessoire", "Liquide refroidissement", "Diagnostic complet"],
+              "cost": "400-600€"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
