@@ -52,7 +52,7 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
 
   <div id="loginSection" class="login-box">
     <h2>🔐 Connexion sécurisée</h2>
-    <div class="alert alert-info">Accès réservé aux utilisateurs autorisés. Identifiants fournis personnellement.</div>
+    <div class="alert alert-info">Accès réservé aux utilisateurs autorisés.</div>
     <div class="form-group"><label>Identifiant</label><input type="text" id="loginUsername" autocomplete="off"></div>
     <div class="form-group"><label>Mot de passe</label><input type="password" id="loginPassword" autocomplete="off"></div>
     <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Se connecter</button>
@@ -96,11 +96,17 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
         <div class="row"><label class="switch"><input type="checkbox" id="updAutoToggle" onchange="MD_setAuto(this.checked)"> MAJ auto 15 j</label></div>
         <div class="row"><button class="btn btn-primary" onclick="MD_forceUpdate()">⬆️ MAJ manuelle</button></div>
       </div>
+      <div class="panel"><h4>🧬 Intégration par lots de 1500 fiches</h4>
+        <div id="batchReport"></div>
+        <div class="row"><button class="btn btn-primary" onclick="MD_forceUpdate()">➕ Lot suivant (1500)</button>
+          <button class="btn btn-success admin-only hidden" onclick="MD_integrateAllNow()">⏩ Tout intégrer (admin)</button></div>
+      </div>
       <div class="panel"><h4>🩺 Auto-vérification & 🧬 Auto-amplification</h4>
-        <div class="row"><button class="btn btn-success" onclick="MD_runMaintenance()">🩺 Vérifier + Amplifier maintenant</button></div>
+        <div class="row"><button class="btn btn-success" onclick="MD_runMaintenance()">🩺 Vérifier + Amplifier</button>
+          <button class="btn btn-danger" onclick="MD_repairBase()">🛠️ Réparer la base</button></div>
         <div id="selfcheckReport" style="margin-top:10px"></div>
       </div>
-      <div class="panel admin-only hidden"><h4>📤📥 Import / Export (ADMIN)</h4>
+      <div class="panel admin-only hidden"><h4>📤 Import / Export (ADMIN)</h4>
         <div class="row"><button class="btn btn-success" onclick="MD_exportJSON()">Export JSON</button>
           <select id="exportType"><option value="brands">Marques CSV</option><option value="engines">Moteurs CSV</option><option value="faults">Pannes CSV</option><option value="tsb">TSB CSV</option></select>
           <button class="btn btn-success" onclick="MD_exportCSV()">Export CSV</button></div>
@@ -117,30 +123,6 @@ body::before{content:'';position:fixed;inset:0;background:linear-gradient(135deg
     </div>
   </div>
 </div>
-
-<script src="js/localbase.js"></script>
-<script src="js/megaloader.js"></script>
-<script src="js/megamemory.js"></script>
-<script src="js/selfcheck.js"></script>
-<script src="js/amplifier.js"></script>
-<script src="js/updates.js"></script>
-<script src="js/importexport.js"></script>
 <script src="app.js"></script>
-<script>
-function MD_onBrand(){const b=document.getElementById('brandSelect').value,ms=document.getElementById('modelSelect'),es=document.getElementById('engineSelect');
- ms.innerHTML='<option value="">--</option>';es.innerHTML='<option value="">--</option>';if(!b)return;
- const m=MegaBase.models(b);for(const k in m){const o=document.createElement('option');o.value=k;o.textContent=k+' ('+m[k].years[0]+'-'+m[k].years[1]+') '+m[k].segment;ms.appendChild(o);}}
-function MD_onModel(){const b=document.getElementById('brandSelect').value,m=document.getElementById('modelSelect').value,es=document.getElementById('engineSelect');
- es.innerHTML='<option value="">--</option>';if(!b||!m)return;MegaBase.engines(b,m).forEach(e=>{const o=document.createElement('option');o.value=e.code;o.textContent=e.name+' — '+e.power+' ch ('+e.fuel+')';o.dataset.engine=JSON.stringify(e);es.appendChild(o);});}
-function MD_fillBrands(){const s=document.getElementById('brandSelect');s.innerHTML='<option value="">--</option>';const mg=MegaBase.get();if(!mg)return;
- for(const r in mg.brandsByRegion){const g=document.createElement('optgroup');g.label='Région '+r;mg.brandsByRegion[r].forEach(b=>{const o=document.createElement('option');o.value=b;o.textContent=mg.brands[b].name+' ('+mg.brands[b].country+')';g.appendChild(o);});s.appendChild(g);}}
-function MD_fillStats(){const st=MegaBase.stats(),d=document.getElementById('databaseStats');if(!st||!d)return;
- d.innerHTML='<div class="stat-grid"><div class="stat"><b>'+st.brands+'</b>Marques</div><div class="stat"><b>'+st.models+'</b>Modèles</div><div class="stat"><b>'+st.engines+'</b>Moteurs</div><div class="stat"><b>'+st.faults+'</b>Pannes</div><div class="stat"><b>'+st.tsb+'</b>TSB</div></div>';}
-window.addEventListener('DOMContentLoaded',async function(){
-  const mega=await MD_bootBase();
-  if(mega){MD_fillBrands();MD_fillStats();}
-  MD_renderUpdatePanel();MD_checkAutoUpdate();MD_checkPublication();MD_applyIOGates();
-});
-</script>
 </body>
 </html>
