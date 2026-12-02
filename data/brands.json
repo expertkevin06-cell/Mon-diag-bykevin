@@ -1,0 +1,393 @@
+{
+  "version": "1.0.0",
+  "lastUpdate": "2026-10-23",
+  "brands": [
+    {
+      "id": "peugeot",
+      "name": "Peugeot",
+      "country": "France",
+      "group": "Stellantis",
+      "logo": "🦁",
+      "models": {
+        "208": {"years": [2012, 2026], "phase": 2, "segment": "Citadine"},
+        "2008": {"years": [2013, 2026], "phase": 2, "segment": "SUV urbain"},
+        "308": {"years": [2013, 2026], "phase": 3, "segment": "Compacte"},
+        "3008": {"years": [2016, 2026], "phase": 3, "segment": "SUV compact"},
+        "5008": {"years": [2017, 2026], "phase": 2, "segment": "SUV 7 places"},
+        "508": {"years": [2018, 2026], "phase": 2, "segment": "Berline"},
+        "Rifter": {"years": [2018, 2026], "phase": 1, "segment": "Ludospace"},
+        "Partner": {"years": [2008, 2026], "phase": 3, "segment": "Utilitaire"},
+        "Traveller": {"years": [2019, 2026], "phase": 1, "segment": "Monospace"},
+        "e-208": {"years": [2019, 2026], "phase": 1, "segment": "Citadine électrique"},
+        "e-2008": {"years": [2019, 2026], "phase": 1, "segment": "SUV électrique"},
+        "e-3008": {"years": [2024, 2026], "phase": 1, "segment": "SUV électrique"},
+        "e-Rifter": {"years": [2021, 2026], "phase": 1, "segment": "Ludospace électrique"}
+      }
+    },
+    {
+      "id": "citroen",
+      "name": "Citroën",
+      "country": "France",
+      "group": "Stellantis",
+      "logo": "🔧",
+      "models": {
+        "C3": {"years": [2016, 2026], "phase": 3, "segment": "Citadine"},
+        "C3 Aircross": {"years": [2017, 2026], "phase": 2, "segment": "SUV urbain"},
+        "C4": {"years": [2018, 2026], "phase": 3, "segment": "Compacte"},
+        "C5 Aircross": {"years": [2018, 2026], "phase": 2, "segment": "SUV compact"},
+        "Berlingo": {"years": [2008, 2026], "phase": 3, "segment": "Ludospace"},
+        "SpaceTourer": {"years": [2019, 2026], "phase": 1, "segment": "Monospace"},
+        "ë-C4": {"years": [2020, 2026], "phase": 1, "segment": "Compacte électrique"},
+        "ë-C4 X": {"years": [2022, 2026], "phase": 1, "segment": "Berline électrique"},
+        "ë-Berlingo": {"years": [2021, 2026], "phase": 1, "segment": "Ludospace électrique"}
+      }
+    },
+    {
+      "id": "renault",
+      "name": "Renault",
+      "country": "France",
+      "group": "Renault",
+      "logo": "💎",
+      "models": {
+        "Clio": {"years": [2019, 2026], "phase": 5, "segment": "Citadine"},
+        "Captur": {"years": [2019, 2026], "phase": 2, "segment": "SUV urbain"},
+        "Megane": {"years": [2015, 2022], "phase": 4, "segment": "Compacte"},
+        "Megane E-Tech": {"years": [2022, 2026], "phase": 1, "segment": "Compacte électrique"},
+        "Scenic": {"years": [2016, 2022], "phase": 4, "segment": "Monospace"},
+        "Scenic E-Tech": {"years": [2024, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Kadjar": {"years": [2015, 2022], "phase": 1, "segment": "SUV compact"},
+        "Austral": {"years": [2022, 2026], "phase": 1, "segment": "SUV compact"},
+        "Arkana": {"years": [2021, 2026], "phase": 1, "segment": "SUV coupé"},
+        "Rafale": {"years": [2024, 2026], "phase": 1, "segment": "SUV coupé"},
+        "Zoe": {"years": [2012, 2026], "phase": 2, "segment": "Citadine électrique"},
+        "Twingo Electric": {"years": [2020, 2026], "phase": 1, "segment": "Citadine électrique"},
+        "Kangoo": {"years": [2021, 2026], "phase": 3, "segment": "Utilitaire"},
+        "Master": {"years": [2019, 2026], "phase": 3, "segment": "Utilitaire"},
+        "Trafic": {"years": [2014, 2026], "phase": 3, "segment": "Utilitaire"}
+      }
+    },
+    {
+      "id": "ds",
+      "name": "DS Automobiles",
+      "country": "France",
+      "group": "Stellantis",
+      "logo": "✨",
+      "models": {
+        "DS 3": {"years": [2016, 2020], "phase": 1, "segment": "Citadine premium"},
+        "DS 3 Crossback": {"years": [2018, 2026], "phase": 1, "segment": "SUV urbain premium"},
+        "DS 4": {"years": [2021, 2026], "phase": 2, "segment": "Compacte premium"},
+        "DS 7": {"years": [2017, 2026], "phase": 2, "segment": "SUV premium"},
+        "DS 9": {"years": [2020, 2026], "phase": 1, "segment": "Berline premium"},
+        "DS 3 Crossback E-Tense": {"years": [2019, 2026], "phase": 1, "segment": "SUV électrique premium"}
+      }
+    },
+    {
+      "id": "volkswagen",
+      "name": "Volkswagen",
+      "country": "Allemagne",
+      "group": "VAG",
+      "logo": "🚗",
+      "models": {
+        "Polo": {"years": [2017, 2026], "phase": 6, "segment": "Citadine"},
+        "Golf": {"years": [2017, 2026], "phase": 8, "segment": "Compacte"},
+        "Golf Variant": {"years": [2017, 2026], "phase": 8, "segment": "Break"},
+        "Passat": {"years": [2014, 2026], "phase": 8, "segment": "Berline"},
+        "T-Roc": {"years": [2017, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Taigo": {"years": [2021, 2026], "phase": 1, "segment": "SUV coupé"},
+        "T-Cross": {"years": [2018, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Tiguan": {"years": [2016, 2026], "phase": 2, "segment": "SUV compact"},
+        "Tiguan Allspace": {"years": [2017, 2026], "phase": 2, "segment": "SUV 7 places"},
+        "Touareg": {"years": [2018, 2026], "phase": 3, "segment": "SUV premium"},
+        "Touran": {"years": [2015, 2026], "phase": 2, "segment": "Monospace"},
+        "Arteon": {"years": [2017, 2026], "phase": 1, "segment": "Berline coupé"},
+        "ID.3": {"years": [2020, 2026], "phase": 1, "segment": "Compacte électrique"},
+        "ID.4": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "ID.5": {"years": [2021, 2026], "phase": 1, "segment": "SUV coupé électrique"},
+        "ID.7": {"years": [2024, 2026], "phase": 1, "segment": "Berline électrique"},
+        "ID.Buzz": {"years": [2022, 2026], "phase": 1, "segment": "Monospace électrique"}
+      }
+    },
+    {
+      "id": "bmw",
+      "name": "BMW",
+      "country": "Allemagne",
+      "group": "BMW",
+      "logo": "🏎️",
+      "models": {
+        "Série 1": {"years": [2019, 2026], "phase": 3, "segment": "Compacte premium"},
+        "Série 2": {"years": [2021, 2026], "phase": 2, "segment": "Coupé premium"},
+        "Série 2 Active Tourer": {"years": [2014, 2026], "phase": 2, "segment": "Monospace premium"},
+        "Série 3": {"years": [2019, 2026], "phase": 7, "segment": "Berline premium"},
+        "Série 3 Touring": {"years": [2019, 2026], "phase": 7, "segment": "Break premium"},
+        "Série 4": {"years": [2020, 2026], "phase": 2, "segment": "Coupé premium"},
+        "Série 5": {"years": [2017, 2026], "phase": 7, "segment": "Berline premium"},
+        "Série 5 Touring": {"years": [2017, 2026], "phase": 7, "segment": "Break premium"},
+        "Série 7": {"years": [2022, 2026], "phase": 7, "segment": "Berline luxe"},
+        "X1": {"years": [2022, 2026], "phase": 3, "segment": "SUV urbain premium"},
+        "X2": {"years": [2018, 2026], "phase": 1, "segment": "SUV coupé premium"},
+        "X3": {"years": [2017, 2026], "phase": 3, "segment": "SUV compact premium"},
+        "X4": {"years": [2018, 2026], "phase": 2, "segment": "SUV coupé premium"},
+        "X5": {"years": [2018, 2026], "phase": 4, "segment": "SUV premium"},
+        "X6": {"years": [2019, 2026], "phase": 3, "segment": "SUV coupé premium"},
+        "X7": {"years": [2019, 2026], "phase": 2, "segment": "SUV luxe"},
+        "iX1": {"years": [2022, 2026], "phase": 1, "segment": "SUV électrique"},
+        "iX3": {"years": [2020, 2026], "phase": 1, "segment": "SUV électrique"},
+        "i4": {"years": [2021, 2026], "phase": 1, "segment": "Berline électrique"},
+        "iX": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "i7": {"years": [2022, 2026], "phase": 1, "segment": "Berline électrique luxe"},
+        "Z4": {"years": [2018, 2026], "phase": 3, "segment": "Roadster"}
+      }
+    },
+    {
+      "id": "mercedes",
+      "name": "Mercedes-Benz",
+      "country": "Allemagne",
+      "group": "Mercedes",
+      "logo": "⭐",
+      "models": {
+        "Classe A": {"years": [2018, 2026], "phase": 4, "segment": "Compacte premium"},
+        "Classe B": {"years": [2019, 2026], "phase": 3, "segment": "Monospace premium"},
+        "Classe C": {"years": [2021, 2026], "phase": 5, "segment": "Berline premium"},
+        "Classe C Estate": {"years": [2021, 2026], "phase": 5, "segment": "Break premium"},
+        "Classe E": {"years": [2016, 2026], "phase": 5, "segment": "Berline premium"},
+        "Classe S": {"years": [2020, 2026], "phase": 7, "segment": "Berline luxe"},
+        "CLA": {"years": [2019, 2026], "phase": 2, "segment": "Berline coupé premium"},
+        "GLA": {"years": [2020, 2026], "phase": 2, "segment": "SUV urbain premium"},
+        "GLB": {"years": [2019, 2026], "phase": 1, "segment": "SUV compact premium"},
+        "GLC": {"years": [2022, 2026], "phase": 2, "segment": "SUV compact premium"},
+        "GLC Coupé": {"years": [2022, 2026], "phase": 2, "segment": "SUV coupé premium"},
+        "GLE": {"years": [2019, 2026], "phase": 4, "segment": "SUV premium"},
+        "GLS": {"years": [2019, 2026], "phase": 3, "segment": "SUV luxe"},
+        "EQA": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "EQB": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "EQC": {"years": [2019, 2023], "phase": 1, "segment": "SUV électrique"},
+        "EQE": {"years": [2022, 2026], "phase": 1, "segment": "Berline électrique"},
+        "EQE SUV": {"years": [2023, 2026], "phase": 1, "segment": "SUV électrique"},
+        "EQS": {"years": [2021, 2026], "phase": 1, "segment": "Berline électrique luxe"},
+        "EQS SUV": {"years": [2022, 2026], "phase": 1, "segment": "SUV électrique luxe"},
+        "AMG GT": {"years": [2014, 2026], "phase": 2, "segment": "Sportive"}
+      }
+    },
+    {
+      "id": "audi",
+      "name": "Audi",
+      "country": "Allemagne",
+      "group": "VAG",
+      "logo": "🔘",
+      "models": {
+        "A1": {"years": [2018, 2026], "phase": 2, "segment": "Citadine premium"},
+        "A3": {"years": [2020, 2026], "phase": 4, "segment": "Compacte premium"},
+        "A3 Sportback": {"years": [2020, 2026], "phase": 4, "segment": "Compacte premium"},
+        "A4": {"years": [2015, 2026], "phase": 5, "segment": "Berline premium"},
+        "A4 Avant": {"years": [2015, 2026], "phase": 5, "segment": "Break premium"},
+        "A5": {"years": [2016, 2026], "phase": 2, "segment": "Coupé premium"},
+        "A6": {"years": [2018, 2026], "phase": 5, "segment": "Berline premium"},
+        "A6 Avant": {"years": [2018, 2026], "phase": 5, "segment": "Break premium"},
+        "A7": {"years": [2018, 2026], "phase": 2, "segment": "Berline coupé premium"},
+        "A8": {"years": [2017, 2026], "phase": 4, "segment": "Berline luxe"},
+        "Q2": {"years": [2016, 2026], "phase": 1, "segment": "SUV urbain premium"},
+        "Q3": {"years": [2018, 2026], "phase": 2, "segment": "SUV compact premium"},
+        "Q3 Sportback": {"years": [2019, 2026], "phase": 1, "segment": "SUV coupé premium"},
+        "Q5": {"years": [2016, 2026], "phase": 2, "segment": "SUV premium"},
+        "Q5 Sportback": {"years": [2020, 2026], "phase": 1, "segment": "SUV coupé premium"},
+        "Q7": {"years": [2015, 2026], "phase": 2, "segment": "SUV luxe"},
+        "Q8": {"years": [2018, 2026], "phase": 1, "segment": "SUV coupé luxe"},
+        "e-tron": {"years": [2018, 2023], "phase": 1, "segment": "SUV électrique"},
+        "Q4 e-tron": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Q4 e-tron Sportback": {"years": [2021, 2026], "phase": 1, "segment": "SUV coupé électrique"},
+        "Q8 e-tron": {"years": [2023, 2026], "phase": 1, "segment": "SUV électrique"},
+        "e-tron GT": {"years": [2021, 2026], "phase": 1, "segment": "Berline électrique sportive"},
+        "RS e-tron GT": {"years": [2021, 2026], "phase": 1, "segment": "Berline électrique sportive"}
+      }
+    },
+    {
+      "id": "ford",
+      "name": "Ford",
+      "country": "États-Unis",
+      "group": "Ford",
+      "logo": "🇺🇸",
+      "models": {
+        "Fiesta": {"years": [2017, 2023], "phase": 7, "segment": "Citadine"},
+        "Focus": {"years": [2018, 2026], "phase": 4, "segment": "Compacte"},
+        "Focus Estate": {"years": [2018, 2026], "phase": 4, "segment": "Break"},
+        "Mondeo": {"years": [2014, 2022], "phase": 4, "segment": "Berline"},
+        "Puma": {"years": [2019, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Kuga": {"years": [2019, 2026], "phase": 3, "segment": "SUV compact"},
+        "Edge": {"years": [2016, 2023], "phase": 2, "segment": "SUV premium"},
+        "Explorer": {"years": [2020, 2026], "phase": 6, "segment": "SUV"},
+        "Tourneo Connect": {"years": [2013, 2026], "phase": 2, "segment": "Ludospace"},
+        "Tourneo Custom": {"years": [2012, 2026], "phase": 2, "segment": "Utilitaire"},
+        "Transit": {"years": [2013, 2026], "phase": 3, "segment": "Utilitaire"},
+        "Mustang": {"years": [2014, 2026], "phase": 6, "segment": "Sportive"},
+        "Mustang Mach-E": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "F-150 Lightning": {"years": [2022, 2026], "phase": 1, "segment": "Pick-up électrique"},
+        "Bronco": {"years": [2021, 2026], "phase": 6, "segment": "SUV tout-terrain"}
+      }
+    },
+    {
+      "id": "opel",
+      "name": "Opel",
+      "country": "Allemagne",
+      "group": "Stellantis",
+      "logo": "⚡",
+      "models": {
+        "Corsa": {"years": [2019, 2026], "phase": 6, "segment": "Citadine"},
+        "Astra": {"years": [2021, 2026], "phase": 6, "segment": "Compacte"},
+        "Astra Sports Tourer": {"years": [2021, 2026], "phase": 6, "segment": "Break"},
+        "Insignia": {"years": [2017, 2022], "phase": 2, "segment": "Berline"},
+        "Crossland": {"years": [2017, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Grandland": {"years": [2017, 2026], "phase": 1, "segment": "SUV compact"},
+        "Mokka": {"years": [2020, 2026], "phase": 2, "segment": "SUV urbain"},
+        "Combo Life": {"years": [2018, 2026], "phase": 1, "segment": "Ludospace"},
+        "Zafira Life": {"years": [2019, 2026], "phase": 1, "segment": "Monospace"},
+        "Corsa-e": {"years": [2019, 2026], "phase": 1, "segment": "Citadine électrique"},
+        "Mokka-e": {"years": [2020, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Combo-e Life": {"years": [2021, 2026], "phase": 1, "segment": "Ludospace électrique"}
+      }
+    },
+    {
+      "id": "toyota",
+      "name": "Toyota",
+      "country": "Japon",
+      "group": "Toyota",
+      "logo": "🇯🇵",
+      "models": {
+        "Yaris": {"years": [2020, 2026], "phase": 4, "segment": "Citadine"},
+        "Yaris Cross": {"years": [2021, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Corolla": {"years": [2019, 2026], "phase": 12, "segment": "Compacte"},
+        "Corolla Touring": {"years": [2019, 2026], "phase": 12, "segment": "Break"},
+        "C-HR": {"years": [2016, 2026], "phase": 2, "segment": "SUV coupé"},
+        "RAV4": {"years": [2019, 2026], "phase": 5, "segment": "SUV compact"},
+        "Highlander": {"years": [2020, 2026], "phase": 4, "segment": "SUV 7 places"},
+        "Land Cruiser": {"years": [2010, 2026], "phase": 4, "segment": "SUV tout-terrain"},
+        "Prius": {"years": [2023, 2026], "phase": 5, "segment": "Berline hybride"},
+        "Prius+": {"years": [2011, 2021], "phase": 2, "segment": "Monospace hybride"},
+        "bZ4X": {"years": [2022, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Proace": {"years": [2016, 2026], "phase": 1, "segment": "Utilitaire"},
+        "Hilux": {"years": [2015, 2026], "phase": 8, "segment": "Pick-up"}
+      }
+    },
+    {
+      "id": "hyundai",
+      "name": "Hyundai",
+      "country": "Corée du Sud",
+      "group": "Hyundai-Kia",
+      "logo": "🇰🇷",
+      "models": {
+        "i10": {"years": [2019, 2026], "phase": 3, "segment": "Citadine"},
+        "i20": {"years": [2020, 2026], "phase": 3, "segment": "Citadine"},
+        "i30": {"years": [2017, 2026], "phase": 3, "segment": "Compacte"},
+        "i30 Fastback": {"years": [2018, 2026], "phase": 1, "segment": "Berline coupé"},
+        "Bayon": {"years": [2021, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Kona": {"years": [2017, 2026], "phase": 2, "segment": "SUV urbain"},
+        "Tucson": {"years": [2021, 2026], "phase": 4, "segment": "SUV compact"},
+        "Santa Fe": {"years": [2018, 2026], "phase": 4, "segment": "SUV 7 places"},
+        "Ioniq 5": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Ioniq 6": {"years": [2022, 2026], "phase": 1, "segment": "Berline électrique"},
+        "Nexo": {"years": [2018, 2026], "phase": 1, "segment": "SUV hydrogène"},
+        "Staria": {"years": [2021, 2026], "phase": 1, "segment": "Monospace"}
+      }
+    },
+    {
+      "id": "kia",
+      "name": "Kia",
+      "country": "Corée du Sud",
+      "group": "Hyundai-Kia",
+      "logo": "🔺",
+      "models": {
+        "Picanto": {"years": [2017, 2026], "phase": 3, "segment": "Citadine"},
+        "Rio": {"years": [2017, 2023], "phase": 4, "segment": "Citadine"},
+        "Ceed": {"years": [2018, 2026], "phase": 3, "segment": "Compacte"},
+        "Ceed SW": {"years": [2018, 2026], "phase": 3, "segment": "Break"},
+        "XCeed": {"years": [2019, 2026], "phase": 1, "segment": "SUV coupé"},
+        "Stonic": {"years": [2017, 2026], "phase": 1, "segment": "SUV urbain"},
+        "Sportage": {"years": [2022, 2026], "phase": 5, "segment": "SUV compact"},
+        "Sorento": {"years": [2020, 2026], "phase": 4, "segment": "SUV 7 places"},
+        "EV6": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique"},
+        "EV9": {"years": [2023, 2026], "phase": 1, "segment": "SUV électrique 7 places"},
+        "Niro": {"years": [2022, 2026], "phase": 2, "segment": "SUV urbain"},
+        "Stinger": {"years": [2017, 2023], "phase": 1, "segment": "Berline sportive"}
+      }
+    },
+    {
+      "id": "tesla",
+      "name": "Tesla",
+      "country": "États-Unis",
+      "group": "Tesla",
+      "logo": "⚡",
+      "models": {
+        "Model 3": {"years": [2017, 2026], "phase": 2, "segment": "Berline électrique"},
+        "Model Y": {"years": [2020, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Model S": {"years": [2012, 2026], "phase": 2, "segment": "Berline électrique luxe"},
+        "Model X": {"years": [2015, 2026], "phase": 2, "segment": "SUV électrique luxe"},
+        "Cybertruck": {"years": [2023, 2026], "phase": 1, "segment": "Pick-up électrique"}
+      }
+    },
+    {
+      "id": "nissan",
+      "name": "Nissan",
+      "country": "Japon",
+      "group": "Renault-Nissan",
+      "logo": "🎌",
+      "models": {
+        "Micra": {"years": [2017, 2026], "phase": 5, "segment": "Citadine"},
+        "Juke": {"years": [2019, 2026], "phase": 2, "segment": "SUV urbain"},
+        "Qashqai": {"years": [2021, 2026], "phase": 3, "segment": "SUV compact"},
+        "X-Trail": {"years": [2022, 2026], "phase": 4, "segment": "SUV 7 places"},
+        "Leaf": {"years": [2017, 2026], "phase": 2, "segment": "Citadine électrique"},
+        "Ariya": {"years": [2022, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Navara": {"years": [2014, 2026], "phase": 2, "segment": "Pick-up"}
+      }
+    },
+    {
+      "id": "volvo",
+      "name": "Volvo",
+      "country": "Suède",
+      "group": "Geely",
+      "logo": "🇸🇪",
+      "models": {
+        "XC40": {"years": [2017, 2026], "phase": 1, "segment": "SUV urbain premium"},
+        "C40 Recharge": {"years": [2021, 2026], "phase": 1, "segment": "SUV coupé électrique"},
+        "XC60": {"years": [2017, 2026], "phase": 2, "segment": "SUV compact premium"},
+        "XC90": {"years": [2014, 2026], "phase": 2, "segment": "SUV luxe"},
+        "S60": {"years": [2018, 2026], "phase": 3, "segment": "Berline premium"},
+        "S90": {"years": [2016, 2026], "phase": 2, "segment": "Berline luxe"},
+        "V60": {"years": [2018, 2026], "phase": 2, "segment": "Break premium"},
+        "V90": {"years": [2016, 2026], "phase": 2, "segment": "Break luxe"},
+        "EX30": {"years": [2023, 2026], "phase": 1, "segment": "SUV urbain électrique"},
+        "EX90": {"years": [2024, 2026], "phase": 1, "segment": "SUV électrique luxe"}
+      }
+    },
+    {
+      "id": "byd",
+      "name": "BYD",
+      "country": "Chine",
+      "group": "BYD",
+      "logo": "🇨🇳",
+      "models": {
+        "Atto 3": {"years": [2022, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Dolphin": {"years": [2022, 2026], "phase": 1, "segment": "Citadine électrique"},
+        "Seal": {"years": [2023, 2026], "phase": 1, "segment": "Berline électrique"},
+        "Seal U": {"years": [2023, 2026], "phase": 1, "segment": "SUV électrique"},
+        "Han": {"years": [2021, 2026], "phase": 1, "segment": "Berline électrique luxe"},
+        "Tang": {"years": [2021, 2026], "phase": 1, "segment": "SUV électrique 7 places"}
+      }
+    },
+    {
+      "id": "porsche",
+      "name": "Porsche",
+      "country": "Allemagne",
+      "group": "VAG",
+      "logo": "🏁",
+      "models": {
+        "718 Cayman": {"years": [2016, 2026], "phase": 2, "segment": "Sportive"},
+        "718 Boxster": {"years": [2016, 2026], "phase": 2, "segment": "Roadster"},
+        "911": {"years": [2019, 2026], "phase": 8, "segment": "Sportive"},
+        "Taycan": {"years": [2019, 2026], "phase": 1, "segment": "Berline électrique sportive"},
+        "Macan": {"years": [2014, 2026], "phase": 2, "segment": "SUV compact premium"},
+        "Cayenne": {"years": [2017, 2026], "phase": 3, "segment": "SUV premium"},
+        "Panamera": {"years": [2016, 2026], "phase": 2, "segment": "Berline luxe"}
+      }
+    }
+  ]
+}
