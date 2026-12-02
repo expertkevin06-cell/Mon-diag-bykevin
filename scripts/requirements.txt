@@ -1,0 +1,7 @@
+# Aucune dépendance externe requise - utilise uniquement la bibliothèque standard Python
+# Compatible Python 3.7+
+
+# Optionnel pour le développement :
+# pytest==7.4.0           # Tests unitaires
+# black==23.9.0           # Formatage du code
+# mypy==1.5.0             # Vérification de types
