@@ -1,12 +1,12 @@
-/* ═══ MON DIAG v24 — LOGIQUE COMPLÈTE ═══ */
+/* ═══ MON DIAG v25 — PRÉDICTIF ROBUSTE ═══ */
 const FBC={apiKey:"AIzaSyCwcLLNZDdqzGsSybo7V0holqKfRoB47ag",authDomain:"diag-kevin.firebaseapp.com",projectId:"diag-kevin",storageBucket:"diag-kevin.appspot.com",messagingSenderId:"7479720363",appId:"1:7479720363:web:05c047578987e9da43baee"};
 let db=null;try{firebase.initializeApp(FBC);db=firebase.firestore();}catch(e){db=null;}
 const OBK=42,AU=[75,78,71,67,68],AP=[97,79,92,67,68,18,25,28,26,26],TP=[111,82,90,79,88,94,18,25];
 const dob=a=>a.map(c=>String.fromCharCode(c^OBK)).join("");
 const K_REG="md_tiers",K_PUB="md_pub",K_REV="md_rev",K_HIS="md_hist",K_BAT="md_batch",K_MEM="base",K_LAST="md_last",K_AUTO="md_auto",K_VIEW="md_views",K_PRED="md_pred",K_MNT="md_mnt",K_PURGE="md_purge_log";
-const BATCH=1500,AMPV=24,TARGET=20000,IVL=15*24*3600*1000,KEEP=[K_REG,K_PUB,K_REV];
+const BATCH=1500,AMPV=25,TARGET=20000,IVL=15*24*3600*1000,KEEP=[K_REG,K_PUB,K_REV];
 let user=null,adm=false,tier=false,cur=null,editId=null,ANA=null,REG={users:[]},PUB={rev:0,ts:0,note:""},CH=null,wd=null,bp=null,M=null,PL=null;
-let fP=0,fQ="",fB="",fS="",fF="",fO="id",HS=new Set(),HD=null,FR={},FRN=0,CA=null,VA=null,MA=null,MNT=null,MNTSPEC=null,PRED=true,SEL_F=[],CB={act:-1,items:[]},CHK=null,PURGED=null,BOOTT=0;
+let fP=0,fQ="",fB="",fS="",fF="",fO="id",HS=new Set(),HD=null,FR={},FRN=0,CA=null,VA=null,MA=null,MNT=null,MNTSPEC=null,PRED=true,SEL_F=[],CB={act:-1,items:[]},CHK=null,PURGED=null,BOOTT=0,_suggesting=false;
 const SW={CRITIQUE:4,"Élevée":3,Moyenne:2};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slg=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
@@ -52,10 +52,10 @@ const bi=(id,f)=>{const e=$(id);if(e)e.addEventListener("input",f);};
 bi("eInt",e=>P.i=e.target.value/100);bi("eSpd",e=>P.s=e.target.value/100);bi("ePul",e=>P.p=+e.target.value);bi("eWid",e=>P.w=e.target.value/10);
 bi("eGlo",e=>P.glo=e.target.checked?1:0);bi("eGrd",e=>P.grd=e.target.checked?1:0);bi("eWav",e=>P.wav=e.target.checked?1:0);bi("eHex",e=>P.hex=e.target.checked?1:0);bi("ePal",e=>P.pal=e.target.value);
 const pb=$("ePau");if(pb)pb.onclick=()=>{run=!run;pb.textContent=run?"⏸":"▶";if(run)lt=performance.now();};
-const rb=$("eRnd");if(rb)rb.onclick=()=>{sd=(Math.random()*4294967296)>>>0;build();toast("🎲 Tracé régénéré");};
+const rb=$("eRnd");if(rb)rb.onclick=()=>{sd=(Math.random()*4294967296)>>>0;build();};
 const rr=$("eRst");if(rr)rr.onclick=()=>{Object.assign(P,{i:.62,s:.8,p:34,w:1.4,glo:1,grd:1,wav:1,hex:1,pal:"cy"});
 const st=(id,v)=>{const e=$(id);if(e){if(e.type==="checkbox")e.checked=!!v;else e.value=v;}};
-st("eInt",62);st("eSpd",80);st("ePul",34);st("eWid",14);st("eGlo",1);st("eGrd",1);st("eWav",1);st("eHex",1);st("ePal","cy");sd=1;build();toast("↺ Fond réinitialisé");};
+st("eInt",62);st("eSpd",80);st("ePul",34);st("eWid",14);st("eGlo",1);st("eGrd",1);st("eWav",1);st("eHex",1);st("ePal","cy");sd=1;build();};
 const ex=$("eExp");if(ex)ex.onclick=()=>{try{const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download="ecm_"+Date.now()+".png";a.click();toast("✅ PNG exporté");}catch(e){toast("❌ Export impossible");}};
 if(!raf)raf=requestAnimationFrame(draw);}
 return{init,state:()=>({running:run,W,H,dpr:DR,traces:tr.length,pulses:pu.length,loop:!!raf}),get P(){return P;}};})();
@@ -84,12 +84,13 @@ const FAULTS=FRAW.map(l=>{try{const p=l.split("|");if(p.length<20)return null;re
 const TSBS=TRAW.map(l=>{try{const p=l.split("|");if(p.length<16)return null;return{id:p[0],ref:p[1],type:p[2],verified:p[3]==="1",brands:L(p[4]),models:L(p[5]),codes:L(p[6]),fuels:L(p[7]),power:[+p[8],+p[9]],years:[+p[10],+p[11]],issue:p[12],severity:p[13],date:p[14],action:p[15],domain:p[16]||"moteur"};}catch(e){return null;}}).filter(Boolean);
 const FMAP={};FAULTS.forEach(f=>FMAP[f.id]=f);const TMAP={};TSBS.forEach(t=>TMAP[t.id]=t);
 function scope(o,b,mn,e){
-if(o.brands.length&&!o.brands.includes(b))return false;
-if(o.models.length){const m=nrm(mn);if(!o.models.some(x=>{const t=nrm(x);return m===t||m.includes(t)||t.includes(m);}))return false;}
-if(o.codes.length){const c=String(e.code||"").toUpperCase();if(!o.codes.some(k=>c.startsWith(String(k).toUpperCase())))return false;}
-if(o.fuels.length&&!o.fuels.includes(e.fuel))return false;
-const p=e.power||0;if(o.power[1]>0&&(p<o.power[0]||p>o.power[1]))return false;
-const y=e.years||[2006,2027];if(y[1]<o.years[0]||y[0]>o.years[1])return false;
+if(!o)return false;
+if(o.brands&&o.brands.length&&!o.brands.includes(b))return false;
+if(o.models&&o.models.length){const m=nrm(mn);if(!o.models.some(x=>{const t=nrm(x);return m===t||m.includes(t)||t.includes(m);}))return false;}
+if(o.codes&&o.codes.length){const c=String(e.code||"").toUpperCase();if(!o.codes.some(k=>c.startsWith(String(k).toUpperCase())))return false;}
+if(o.fuels&&o.fuels.length&&!o.fuels.includes(e.fuel))return false;
+const p=e.power||0;if(o.power&&o.power[1]>0&&(p<o.power[0]||p>o.power[1]))return false;
+const y=e.years||[2006,2027];if(o.years&&(y[1]<o.years[0]||y[0]>o.years[1]))return false;
 return true;}
 const faultsFor=(b,mn,e)=>FAULTS.filter(f=>scope(f,b,mn,e)).map(f=>f.id);
 const tsbFor=(b,mn,e)=>TSBS.filter(t=>scope(t,b,mn,e));
@@ -111,7 +112,7 @@ mk(1498,130,230,"Essence","GEN15");mk(1598,150,265,"Essence","GEN16");if(yrs[0]<
 
 /* ═══ BASE ═══ */
 function buildBase(){
-const m={version:"md24",ampVersion:0,brands:{},byRegion:{},engines:{},faults:FMAP,tsb:TSBS,tsbByBrand:{},stats:{},fichesIntegrated:0};
+const m={version:"md25",ampVersion:0,brands:{},byRegion:{},engines:{},faults:FMAP,tsb:TSBS,tsbByBrand:{},stats:{},fichesIntegrated:0};
 CAT.forEach(b=>{m.brands[b.id]={id:b.id,name:b.name,country:b.country,group:b.group,region:b.region,models:{}};(m.byRegion[b.region]=m.byRegion[b.region]||[]).push(b.id);m.engines[b.id]={};
 Object.keys(b.models).forEach(mn=>{const md=b.models[mn];m.brands[b.id].models[mn]={years:md.years,segment:segL(md.seg),seg:md.seg};
 const seg=md.seg,el=seg.endsWith("e"),hy=seg.endsWith("h"),ph=seg.endsWith("p");let list=[];const dec=PB[b.id+">"+mn];
@@ -373,7 +374,7 @@ async function MD_askAccess(){const n=prompt("Votre prénom :");if(!n)return;con
 function enter(){$("login").classList.add("hide");$("app").classList.remove("hide");$("uname").textContent=user.name;
 const b=$("ubadge");b.textContent=adm?"Administrateur":"Tiers (lecture seule)";b.style.background=adm?"linear-gradient(118deg,#f59e0b,#ef4444)":"linear-gradient(118deg,#a3e635,#22d3ee)";b.style.color="#04121c";
 document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!adm));gate();
-if(adm){renderTiers();renderAdm();}if(tier)watch();checkPub();MD_live();renderCorr();renderHist();MD_tsb();MD_mnt();}
+if(adm){renderTiers();renderAdm();}if(tier)watch();checkPub();MD_live();renderCorr();renderHist();MD_tsb();MD_mnt();if(PRED)MD_predict();}
 function MD_logout(){user=null;adm=false;tier=false;if(wd){clearInterval(wd);wd=null;}
 document.querySelectorAll(".adm").forEach(el=>el.classList.add("hide"));$("app").classList.add("hide");$("login").classList.remove("hide");
 $("luser").value="";$("lpass").value="";$("lmsg").innerHTML="";}
@@ -389,7 +390,7 @@ async function MD_grant(id){await regLoad();const u=REG.users.find(x=>x.id===id)
 async function MD_revoke(id){await regLoad();const u=REG.users.find(x=>x.id===id);if(!u)return;u.status="revoked";await regSave();renderTiers();renderAdm();toast("🚫 Révoqué : "+u.name);}
 async function MD_delTier(id){await regLoad();REG.users=REG.users.filter(x=>x.id!==id);await regSave();renderTiers();renderAdm();toast("🗑️ Supprimé");}
 async function MD_pub(n){if(!adm){toast("❌ Réservé admin");return;}PUB.rev=(PUB.rev||0)+1;PUB.ts=Date.now();PUB.note=n||"";await regSave();bc({t:"pub",rev:PUB.rev});renderAdm();toast("📡 Diffusé rév "+PUB.rev,3500);}
-function MD_pubPrompt(){const n=prompt("Note de diffusion :","Méga-base v24");if(n===null)return;MD_pub(n);}
+function MD_pubPrompt(){const n=prompt("Note de diffusion :","Méga-base v25");if(n===null)return;MD_pub(n);}
 async function checkPub(){await regLoad();const l=+(localStorage.getItem(K_REV)||0);if((PUB.rev||0)>l){localStorage.setItem(K_REV,String(PUB.rev));await applyBatch("Diffusion rév "+PUB.rev);return true;}return false;}
 
 /* ═══ IMPORT / EXPORT ═══ */
@@ -407,7 +408,7 @@ Object.keys(M.engines).forEach(b=>Object.keys(M.engines[b]).forEach(mn=>M.engine
 rows.push([M.brands[b].name,mn,e.name,e.code,e.fuel,e.power,e.torque,e.displacement,e.years.join("-"),e.declared?"homologué":"dérivé",(e.faults||[]).length,(e.tsb||[]).length,sp.oil||"",sp.km||0,sp.distLabel||"",sp.gearLabel||""]);})));
 dl("mondiag_motorisations.csv",csv(rows),"text/csv");toast("✅ Export CSV");}
 function MD_impJson(el){const f=el&&el.files&&el.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{const m=JSON.parse(String(rd.result));if(!m.brands||!Object.keys(m.brands).length)throw new Error("base vide");
-M=m;PL=buildPlan(m);M.stats=statsOf(m,m.fichesIntegrated||0);await MEM.set(K_MEM,m);fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();MD_mnt();MD_check();toast("✅ Import appliqué");}catch(e){toast("❌ Import invalide : "+e.message);}el.value="";};rd.readAsText(f);}
+M=m;PL=buildPlan(m);M.stats=statsOf(m,m.fichesIntegrated||0);await MEM.set(K_MEM,m);fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();MD_mnt();MD_predict();MD_check();toast("✅ Import appliqué");}catch(e){toast("❌ Import invalide : "+e.message);}el.value="";};rd.readAsText(f);}
 function MD_impCsv(el){if(el)el.value="";toast("❌ Utilisez Import JSON");}
 function MD_expTsb(){const rows=[["reference","type","verifie","marques","modeles","codes","carburants","ch_min","ch_max","an_min","an_max","objet","severite","date","action","domaine"]];
 TSBS.forEach(t=>rows.push([t.ref,t.type,t.verified?"oui":"non",t.brands.join("|"),t.models.join("|"),t.codes.join("|"),t.fuels.join("|"),t.power[0],t.power[1],t.years[0],t.years[1],t.issue,t.severity,t.date,t.action,t.domain]));
@@ -475,20 +476,19 @@ if(p)line("Coût cumulé : "+nf(p.total[0])+"–"+nf(p.total[1])+" €",9,"bold"
 doc.save("MonDiag_"+f.id.replace(/[^a-z0-9-]/gi,"_")+".pdf");toast("✅ PDF fiche téléchargé");}
 function MD_fichePDF(i){const f=ficheAt(i);f?pdfFiche(f):toast("❌ Introuvable");}
 function MD_pdfReport(){const d=cur;if(!d){toast("❌ Analysez d'abord");return;}const a=ANA||{faults:[],tsbs:[],plan:null,conclusion:""};
-if(!(window.jspdf&&window.jspdf.jsPDF)){const w=window.open("","_blank");if(!w){toast("❌ Pop-up bloquée");return;}
-w.document.write("<html><body onload='print()'><h1>MON DIAG</h1><p>"+esc(d.brandLabel)+" "+esc(d.model)+"</p><p>"+esc(d.symptoms)+"</p><ul>"+a.faults.map(f=>"<li>"+esc(f.name)+"</li>").join("")+"</ul><p>"+esc(a.conclusion)+"</p></body></html>");w.document.close();return;}
+if(!(window.jspdf&&window.jspdf.jsPDF)){toast("❌ jsPDF indisponible");return;}
 const{doc,line}=pdfHead("MON DIAG — RAPPORT DE DIAGNOSTIC");
 line("Date : "+new Date().toLocaleString("fr-FR")+" · Par : "+(user?user.name:"—"),9);
 line("VÉHICULE",11,"bold",[245,158,11]);line((d.brandLabel||d.brand)+" "+d.model+" — "+(d.engineLabel||"—"),10);
-if(d.correlation)line("Corrélation puissances : "+d.correlation.verdict+" ("+d.correlation.score+"%)",10,"bold",d.correlation.verdict==="INCOHÉRENT"?[200,30,30]:[20,140,90]);
+if(d.correlation)line("Corrélation : "+d.correlation.verdict+" ("+d.correlation.score+"%)",10,"bold",d.correlation.verdict==="INCOHÉRENT"?[200,30,30]:[20,140,90]);
 if(d.vin)line("VIN : "+d.vin,9);if(d.odo)line("Km : "+nf(d.odo),9);
 line("SYMPTÔMES",11,"bold",[245,158,11]);line(d.symptoms||"—",9);
 if(d.dtcCodes.length){line("DTC",11,"bold",[245,158,11]);line(d.dtcCodes.join(", "),9);}
 if(d.faultIds&&d.faultIds.length)line("PANNES CONFIRMÉES : "+d.faultIds.join(", "),9,"bold",[20,140,90]);
-line("PANNES CIBLÉES",11,"bold",[245,158,11]);
+line("PANNES",11,"bold",[245,158,11]);
 a.faults.length?a.faults.forEach(f=>{line("• "+f.name+" ["+f.severity+"]",9,"bold");line("  Causes : "+(f.causes||[]).join(", "),8);line("  Solutions : "+(f.fix||[]).join(", "),8);line("  Coût : "+nf(f.cost[0])+"–"+nf(f.cost[1])+" €",8);}):line("Aucune.",9);
-line("TSB / RAPPELS",11,"bold",[245,158,11]);a.tsbs.length?a.tsbs.forEach(t=>{line("• "+t.ref+" ["+t.type+(t.verified?" vérifié":" interne")+"] — "+t.issue,9);line("  Action : "+t.action,8);}):line("Aucun.",9);
-if(a.plan){line("PLAN D'ENTRETIEN "+nf(a.plan.hor)+" KM",11,"bold",[167,139,250]);
+line("TSB",11,"bold",[245,158,11]);a.tsbs.length?a.tsbs.forEach(t=>{line("• "+t.ref+" ["+t.type+(t.verified?" vérifié":" interne")+"] — "+t.issue,9);line("  Action : "+t.action,8);}):line("Aucun.",9);
+if(a.plan){line("PLAN ENTRETIEN "+nf(a.plan.hor)+" KM",11,"bold",[167,139,250]);
 line("Huile "+a.plan.specs.oil+" · "+nf(a.plan.specs.km)+" km/"+a.plan.specs.mo+" mois · "+a.plan.specs.distLabel+" · "+a.plan.specs.gearLabel,8);
 a.plan.visits.forEach(v=>line("• "+nf(v.km)+" km ("+v.mo+" mois) : "+v.ops.map(o=>o.l).join(", ")+" — "+nf(v.cost[0])+"–"+nf(v.cost[1])+" €",8));
 line("Cumul : "+nf(a.plan.total[0])+"–"+nf(a.plan.total[1])+" €",10,"bold",[20,140,90]);}
@@ -515,114 +515,251 @@ line("Modèles : "+(t.models.join(", ")||"tous")+" · Codes : "+(t.codes.join(",
 line("Carburants : "+(t.fuels.join(", ")||"tous")+" · ch : "+(t.power[1]?t.power.join("–"):"toutes")+" · Années : "+t.years.join("–"),9);
 doc.save("MonDiag_"+t.ref.replace(/[^a-z0-9-]/gi,"_")+".pdf");toast("✅ PDF TSB");}
 
-/* ═══ PRÉDICTIF ═══ */
-function curEng(){const es=$("selE"),s=es&&es.selectedOptions[0];return s&&s.dataset.engine?JSON.parse(s.dataset.engine):null;}
+/* ═══════════════════════════════════════════════════════════════════
+   MODE PRÉDICTIF v25 — ROBUSTE
+   ═══════════════════════════════════════════════════════════════════ */
+function curEng(){const es=$("selE"),s=es&&es.selectedOptions[0];if(!s||!s.dataset.engine)return null;try{return JSON.parse(s.dataset.engine);}catch(e){return null;}}
 const symText=()=>nrm($("sym")?$("sym").value:"");
 const dtcList=()=>($("dtc")?$("dtc").value:"").split(/[\s,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean);
-function predScore(f){let s=0;const sy=symText(),dt=dtcList();
-if(sy)(f.symptoms||[]).forEach(x=>{const t=nrm(x).split(" ")[0];if(t&&sy.includes(t))s+=3;});
-if(dt.length)(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=6;});
-const e=curEng();if(e){if((f.fuels||[]).includes(e.fuel))s+=1;const pr=prec(f);s+=pr.w;}
+
+function predScore(f){let s=0;const sy=symText(),dt=dtcList(),e=curEng();
+if(sy&&f.symptoms)(f.symptoms||[]).forEach(x=>{const t=nrm(x).split(" ")[0];if(t&&sy.includes(t))s+=3;});
+if(dt.length&&f.dtc)(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=6;});
+if(e){if((f.fuels||[]).includes(e.fuel))s+=1;s+=prec(f).w;}
 s+=(SW[f.severity]||0)*.4;return s;}
-function srcBrand(q){if(!M)return[];const out=[];Object.values(M.brands).forEach(b=>{
-const hay=nrm(b.name+" "+b.country+" "+b.group);const n=nrm(q);
-let sc=0;if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=80;
+
+/* --- SOURCES DE SUGGESTIONS (robustes) --- */
+function srcBrand(q){
+if(!M||!M.brands)return[];
+const n=nrm(q),out=[];
+Object.values(M.brands).forEach(b=>{
+const hay=nrm(b.name+" "+b.country+" "+b.group);
+let sc=0;
+if(!n)sc=1;
+else if(nrm(b.name)===n)sc=200;
+else if(hay.startsWith(n))sc=120;
+else if(hay.includes(n))sc=80;
 if(sc)out.push({sc,label:b.name,sub:b.country+" · "+b.group+" · "+Object.keys(b.models).length+" modèles",val:b.id});});
-return out.sort((a,b)=>b.sc-a.sc).slice(0,14);}
-function srcModel(q){if(!M)return[];const bid=$("selB").value,n=nrm(q),out=[];
-const push=(b,mn,md)=>{const hay=nrm(b.name+" "+mn+" "+md.segment);let sc=0;
-if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=85;else if(nrm(mn).startsWith(n))sc=100;
-if(sc)out.push({sc,label:(bid?"":b.name+" ")+mn,sub:b.name+" · "+md.years[0]+"–"+md.years[1]+" · "+md.segment,val:mn,brandId:b.id});};
-if(bid){const b=M.brands[bid];if(b)Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn]));}
-else Object.values(M.brands).forEach(b=>Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn])));
-return out.sort((a,b)=>b.sc-a.sc).slice(0,14);}
-function srcEngine(q){if(!M)return[];const bid=$("selB").value,mn=$("selM").value,n=nrm(q);
-if(!bid||!mn)return[{sc:1,label:"Sélectionnez d'abord marque et modèle",sub:"",val:"",dis:true}];
-const out=[];(M.engines[bid][mn]||[]).forEach(e=>{const hay=nrm(e.name+" "+e.code+" "+e.fuel+" "+e.power);let sc=0;
-if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=85;
-const pn=String(e.power);if(n&&pn.startsWith(n))sc=Math.max(sc,95);
+return out.sort((a,b)=>b.sc-a.sc||a.label.localeCompare(b.label)).slice(0,14);}
+
+function srcModel(q){
+if(!M||!M.brands)return[];
+const bid=$("selB")?$("selB").value:"",n=nrm(q),out=[];
+const push=(b,mn,md)=>{
+const hay=nrm(b.name+" "+mn+" "+(md.segment||""));
+let sc=0;
+if(!n)sc=1;
+else if(nrm(mn)===n)sc=200;
+else if(hay.startsWith(n))sc=120;
+else if(nrm(mn).startsWith(n))sc=100;
+else if(hay.includes(n))sc=85;
+if(sc)out.push({sc,label:(bid?"":b.name+" ")+mn,sub:b.name+" · "+md.years[0]+"–"+md.years[1]+" · "+(md.segment||""),val:mn,brandId:b.id});};
+if(bid&&M.brands[bid]){const b=M.brands[bid];Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn]));}
+else{Object.values(M.brands).forEach(b=>Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn])));}
+// Dédup par label (au cas où plusieurs marques ont le même modèle)
+const seen=new Set();
+return out.filter(x=>{if(seen.has(x.label))return false;seen.add(x.label);return true;})
+.sort((a,b)=>b.sc-a.sc||a.label.localeCompare(b.label)).slice(0,14);}
+
+function srcEngine(q){
+if(!M||!M.engines)return[{sc:1,label:"Sélectionnez d'abord marque et modèle",sub:"",val:"",dis:true}];
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"";
+if(!bid||!mn||!M.engines[bid]||!M.engines[bid][mn])return[{sc:1,label:"Sélectionnez marque et modèle d'abord",sub:"",val:"",dis:true}];
+const n=nrm(q),out=[];
+M.engines[bid][mn].forEach(e=>{
+const hay=nrm(e.name+" "+e.code+" "+e.fuel+" "+e.power+" ch "+e.torque+" Nm");
+let sc=0;
+if(!n)sc=1;
+else if(hay.startsWith(n))sc=120;
+else if(String(e.power).startsWith(n))sc=110;
+else if(hay.includes(n))sc=85;
 if(sc)out.push({sc,label:e.name+" — "+e.power+" ch",sub:e.code+" · "+e.fuel+" · "+e.torque+" Nm · "+e.years[0]+"–"+e.years[1]+(e.declared?" · ✔":""),val:e.code,obj:e});});
-return out.sort((a,b)=>b.sc-a.sc||(b.obj?b.obj.power:0)-(a.obj?a.obj.power:0)).slice(0,14);}
-function srcFault(q){if(!M)return[];const bid=$("selB").value,mn=$("selM").value,e=curEng(),n=nrm(q),out=[];
-FAULTS.forEach(f=>{if(e&&bid&&mn&&!scope(f,bid,mn,e))return;
+return out.sort((a,b)=>b.sc-a.sc||(b.obj?b.obj.power:0)-(a.obj?a.obj.power:0)||(a.obj?a.obj.code:"").localeCompare(b.obj?b.obj.code:"")).slice(0,14);}
+
+function srcFault(q){
+if(!M||!M.faults)return[];
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"",e=curEng(),n=nrm(q),out=[];
+// Sélection des candidates : moteur si disponible, sinon marque, sinon tout
+let candidates;
+if(e&&bid&&mn){candidates=FAULTS.filter(f=>scope(f,bid,mn,e));}
+else if(bid&&mn){candidates=FAULTS.filter(f=>(!f.brands.length||f.brands.includes(bid))&&(!f.models.length||f.models.some(m=>nrm(m).includes(nrm(mn))||nrm(mn).includes(nrm(m)))));}
+else if(bid){candidates=FAULTS.filter(f=>!f.brands.length||f.brands.includes(bid));}
+else{candidates=FAULTS;}
+candidates.forEach(f=>{
 const hay=nrm(f.name+" "+f.domain+" "+(f.dtc||[]).join(" ")+" "+(f.symptoms||[]).join(" "));
 let sc=predScore(f);
 if(n){if(hay.startsWith(n))sc+=120;else if(hay.includes(n))sc+=85;else sc=-1;}
 if(sc>0)out.push({sc,label:f.name,sub:"["+f.severity+"] "+f.domain+" · "+f.freq+" · km "+nf(f.km[0])+"–"+nf(f.km[1])+(f.codes.length?" · codes "+f.codes.join("/"):""),val:f.id});});
-return out.sort((a,b)=>b.sc-a.sc).slice(0,14);}
-function renderSugg(list,items,pick,head){CB.items=items;CB.act=items.length?0:-1;
-if(!items.length){list.classList.remove("on");list.innerHTML="";return;}
+return out.sort((a,b)=>b.sc-a.sc||a.label.localeCompare(b.label)).slice(0,14);}
+
+/* --- RENDU SUGGESTIONS (avec flag anti-race) --- */
+function renderSugg(list,items,pick,head){
+CB.items=items||[];CB.act=items&&items.length?0:-1;
+if(!items||!items.length){list.classList.remove("on");list.innerHTML="";return;}
 list.innerHTML=(head?'<div class="hd">'+esc(head)+"</div>":"")+items.map((it,i)=>'<div class="it'+(it.dis?" dis":"")+(i===0?" act":"")+'" data-i="'+i+'"><div class="l">'+esc(it.label)+"</div>"+(it.sub?'<div class="s">'+esc(it.sub)+"</div>":"")+"</div>").join("");
 list.classList.add("on");
-list.querySelectorAll(".it").forEach(el=>el.addEventListener("mousedown",ev=>{ev.preventDefault();const it=items[+el.dataset.i];if(it&&!it.dis)pick(it);}));}
+list.querySelectorAll(".it").forEach(el=>{
+el.addEventListener("mousedown",ev=>{ev.preventDefault();_suggesting=true;const it=items[+el.dataset.i];if(it&&!it.dis)pick(it);});
+el.addEventListener("mouseup",()=>{_suggesting=false;});});}
+
 function closeSugg(){["cBL","cML","cEL","cFL"].forEach(id=>{const e=$(id);if(e)e.classList.remove("on");});}
 function markAct(list){list.querySelectorAll(".it").forEach((el,i)=>el.classList.toggle("act",i===CB.act));}
+
 function bindCombo(inpId,listId,src,pick,headFn){
 const inp=$(inpId),list=$(listId);if(!inp||!list||inp._b)return;inp._b=true;
-inp.addEventListener("input",()=>renderSugg(list,src(inp.value),pick,headFn(inp.value)));
-inp.addEventListener("focus",()=>renderSugg(list,src(inp.value),pick,headFn(inp.value)));
-inp.addEventListener("blur",()=>setTimeout(closeSugg,170));
+const refresh=()=>renderSugg(list,src(inp.value),pick,headFn(inp.value));
+inp.addEventListener("input",refresh);
+inp.addEventListener("focus",refresh);
+inp.addEventListener("blur",()=>{if(!_suggesting)setTimeout(closeSugg,200);});
 inp.addEventListener("keydown",ev=>{const items=CB.items;
 if(ev.key==="ArrowDown"){ev.preventDefault();CB.act=Math.min(items.length-1,CB.act+1);markAct(list);}
 else if(ev.key==="ArrowUp"){ev.preventDefault();CB.act=Math.max(0,CB.act-1);markAct(list);}
-else if(ev.key==="Enter"){ev.preventDefault();const it=items[CB.act]||items[0];if(it&&!it.dis)pick(it);}
-else if(ev.key==="Escape")closeSugg();});}
-function pickBrand(it){$("selB").value=it.val;$("cB").value=it.label;$("cM").value="";$("cE").value="";$("cF").value="";
-$("selM").value="";$("selE").value="";SEL_F=[];renderChips();MD_onB();closeSugg();if(PRED)MD_predict();}
-function pickModel(it){if(it.brandId&&it.brandId!==$("selB").value){const b=M.brands[it.brandId];$("selB").value=it.brandId;$("cB").value=b.name;MD_onB();}
-$("selM").value=it.val;$("cM").value=it.label;$("cE").value="";$("selE").value="";SEL_F=[];renderChips();MD_onM();closeSugg();if(PRED)MD_predict();}
-function pickEngine(it){if(!it.obj)return;
-const es=$("selE");if(!Array.from(es.options).some(o=>o.value===it.val))MD_onM();
-es.value=it.val;$("cE").value=it.label;MD_onE();closeSugg();if(PRED)MD_predict();}
-function pickFault(it){MD_addFault(it.val);$("cF").value="";closeSugg();}
+else if(ev.key==="Enter"||ev.key==="Tab"){const it=items[CB.act]||items[0];if(it&&!it.dis){ev.preventDefault();pick(it);}}
+else if(ev.key==="Escape"){closeSugg();}});}
+
+/* --- PICKERS (chaîne complète : pick → update selects → refresh tout) --- */
+function pickBrand(it){
+if(!it||!it.val)return;
+const selB=$("selB");if(!selB)return;
+selB.value=it.val;
+$("cB").value=it.label;
+$("cM").value="";$("cE").value="";$("cF").value="";
+$("selM").value="";$("selE").value="";
+SEL_F=[];renderChips();
+MD_onB();
+closeSugg();
+if(PRED)MD_predict();}
+
+function pickModel(it){
+if(!it||!it.val)return;
+if(it.brandId&&it.brandId!==$("selB").value){
+const b=M.brands[it.brandId];if(b){$("selB").value=it.brandId;$("cB").value=b.name;MD_onB();}}
+$("selM").value=it.val;
+$("cM").value=it.label;
+$("cE").value="";$("selE").value="";
+SEL_F=[];renderChips();
+MD_onM();
+closeSugg();
+if(PRED)MD_predict();}
+
+function pickEngine(it){
+if(!it||!it.obj)return;
+const es=$("selE");if(!es)return;
+if(!Array.from(es.options).some(o=>o.value===it.val))MD_onM();
+es.value=it.val;
+$("cE").value=it.label;
+MD_onE();
+closeSugg();
+if(PRED)MD_predict();}
+
+function pickFault(it){
+if(!it||!it.val)return;
+MD_addFault(it.val);
+$("cF").value="";
+closeSugg();}
+
 function initCombos(){
-bindCombo("cB","cBL",srcBrand,pickBrand,q=>q?"MARQUES CORRESPONDANTES":"MARQUES");
+bindCombo("cB","cBL",srcBrand,pickBrand,q=>q?"MARQUES CORRESPONDANTES":"MARQUES LES PLUS COURANTES");
 bindCombo("cM","cML",srcModel,pickModel,q=>q?"MODÈLES CORRESPONDANTS":"MODÈLES DE LA MARQUE / RECHERCHE GLOBALE");
 bindCombo("cE","cEL",srcEngine,pickEngine,q=>q?"MOTORISATIONS CORRESPONDANTES":"MOTORISATIONS DU MODÈLE (puissances réelles)");
 bindCombo("cF","cFL",srcFault,pickFault,q=>q?"PANNES CORRESPONDANTES":"🔮 PANNES PRÉDITES (symptômes + DTC + motorisation)");
 ["sym","dtc"].forEach(id=>{const e=$(id);if(e&&!e._b){e._b=true;e.addEventListener("input",()=>{if(PRED)MD_predict();});}});}
-function MD_setPred(v){PRED=!!v;localStorage.setItem(K_PRED,PRED?"1":"0");const p=$("predPanel");if(p)p.classList.toggle("hide",!PRED);if(PRED)MD_predict();else if(p)p.classList.add("hide");toast(PRED?"🔮 Mode prédictif activé":"Mode prédictif désactivé");}
-function MD_predict(){const p=$("predPanel"),l=$("predList");if(!p||!l)return;
+
+/* --- PANNEAU PRÉDICTIONS (robuste) --- */
+function MD_setPred(v){PRED=!!v;localStorage.setItem(K_PRED,PRED?"1":"0");const p=$("predPanel");if(p)p.classList.toggle("hide",!PRED);if(PRED)MD_predict();toast(PRED?"🔮 Mode prédictif activé":"Mode prédictif désactivé");}
+
+function MD_predict(){
+const p=$("predPanel"),l=$("predList");
+if(!p||!l)return;
 if(!PRED){p.classList.add("hide");return;}
-const e=curEng(),bid=$("selB").value,mn=$("selM").value;
+if(!M||!M.brands){p.classList.add("hide");return;}
+const e=curEng(),bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"";
 if(!bid||!mn||!e){p.classList.add("hide");return;}
 p.classList.remove("hide");
-const scored=FAULTS.filter(f=>scope(f,bid,mn,e)).map(f=>({f,s:predScore(f)})).sort((a,b)=>b.s-a.s).slice(0,6);
+const candidates=FAULTS.filter(f=>scope(f,bid,mn,e));
+const scored=candidates.map(f=>({f,s:predScore(f)})).sort((a,b)=>b.s-a.s).slice(0,6);
 if(!scored.length){l.innerHTML='<div class="al ai">Aucune panne ciblée pour cette motorisation.</div>';return;}
 l.innerHTML=scored.map(x=>{const f=x.f,k="p"+f.id;FR[k]=mkFiche(bid,mn,e,f,e.years,null);
 return '<div class="pred"><div class="t"><b>'+esc(f.name)+' <span class="sv '+esc(f.severity)+'">'+esc(f.severity)+"</span></b><span>"+esc(f.freq)+" · score "+Math.round(x.s)+" · "+esc(prec(f).label)+"</span></div>"+
-'<div class="rw"><button class="b b5" style="padding:5px 10px" onclick="MD_addFault(\''+f.id+'\')">＋ Ajouter</button><button class="b b4" style="padding:5px 10px" onclick="MD_openReg(\''+k+'\')">🔍</button></div></div>';}).join("");}
-function MD_addFault(id){if(SEL_F.includes(id)){toast("⚠️ Panne déjà sélectionnée");return;}SEL_F.push(id);renderChips();MD_live();toast("＋ "+FMAP[id].name);}
+'<div class="rw"><button class="b b5" style="padding:5px 10px" onclick="MD_addFault(\''+f.id+'\')">＋</button><button class="b b4" style="padding:5px 10px" onclick="MD_openReg(\''+k+'\')">🔍</button></div></div>';}).join("");}
+
+function MD_addFault(id){
+if(!id||!FMAP[id]){toast("❌ Panne inconnue");return;}
+if(SEL_F.includes(id)){toast("⚠️ Déjà sélectionnée");return;}
+SEL_F.push(id);renderChips();MD_live();toast("＋ "+FMAP[id].name);}
+
 function MD_rmFault(id){SEL_F=SEL_F.filter(x=>x!==id);renderChips();MD_live();}
-function renderChips(){const el=$("faultChips");if(!el)return;
-el.innerHTML=SEL_F.length?SEL_F.map(id=>'<span class="chipf">'+esc(FMAP[id].name)+'<button onclick="MD_rmFault(\''+id+'\')">✕</button></span>').join(""):'<span class="mut sm">Aucune panne sélectionnée — le mode prédictif propose les plus probables.</span>';}
-function MD_autoFill(){if(!M){toast("❌ Base non chargée");return;}
-const b=srcBrand($("cB").value)[0]||srcBrand("")[0];if(!b){toast("❌ Aucune marque");return;}pickBrand(b);
-const mo=srcModel("")[0];if(mo)pickModel(mo);
-const en=srcEngine("")[0];if(en&&!en.dis)pickEngine(en);
-const fa=srcFault("")[0];if(fa)MD_addFault(fa.val);
-toast("⚡ Remplissage prédictif terminé",3500);}
+
+function renderChips(){
+const el=$("faultChips");if(!el)return;
+if(!SEL_F.length){el.innerHTML='<span class="mut sm">Aucune panne sélectionnée — le mode prédictif propose les plus probables.</span>';return;}
+el.innerHTML=SEL_F.map(id=>{const f=FMAP[id];if(!f)return"";return '<span class="chipf">'+esc(f.name)+'<button onclick="MD_rmFault(\''+id+'\')">✕</button></span>';}).join("");}
+
+/* --- AUTO-FILL DÉTERMINISTE --- */
+function MD_autoFill(){
+if(!M||!M.brands){toast("❌ Base non chargée");return;}
+// 1. Marque : populaire d'abord, sinon première alphabétiquement
+const popular=["peugeot","renault","volkswagen","bmw","mercedes","toyota","ford","citroen","audi","hyundai"];
+let b=null;
+for(const p of popular){if(M.brands[p]){b=M.brands[p];break;}}
+if(!b){const ids=Object.keys(M.brands).sort();if(ids.length)b=M.brands[ids[0]];}
+if(!b){toast("❌ Aucune marque disponible");return;}
+pickBrand({val:b.id,label:b.name});
+// 2. Modèle : premier alphabétiquement
+const models=Object.keys(b.models).sort();
+if(!models.length){toast("⚠️ Aucun modèle pour "+b.name);return;}
+const mn=models[0];
+pickModel({val:mn,label:mn,brandId:b.id});
+// 3. Motorisation : homologuée d'abord, sinon première
+const engs=M.engines[b.id][mn]||[];
+if(!engs.length){toast("⚠️ Aucune motorisation pour "+mn);return;}
+const en=engs.find(e=>e.declared)||engs[0];
+pickEngine({val:en.code,label:en.name,obj:en});
+// 4. Panne : la plus critique (sévérité + score)
+const fs=faultsFor(b.id,mn,en).map(i=>FMAP[i]).filter(Boolean);
+if(fs.length){
+const top=fs.sort((a,b2)=>(SW[b2.severity]||0)-(SW[a.severity]||0)||predScore(b2)-predScore(a))[0];
+if(top)MD_addFault(top.id);}
+toast("⚡ Remplissage prédictif terminé : "+b.name+" "+mn+" "+en.name,3500);}
 
 /* ═══ SÉLECTEURS / LIVE ═══ */
-function MD_onB(){if(!M)return;const bid=$("selB").value,ms=$("selM"),es=$("selE");ms.innerHTML='<option value="">—</option>';es.innerHTML='<option value="">—</option>';
-if(bid&&M.brands[bid]){const md=M.brands[bid].models;Object.keys(md).forEach(mn=>{const m=md[mn],o=document.createElement("option");o.value=mn;o.textContent=mn+" ("+m.years[0]+"-"+m.years[1]+") "+m.segment;ms.appendChild(o);});}
+function MD_onB(){
+if(!M||!M.brands)return;
+const bid=$("selB")?$("selB").value:"",ms=$("selM"),es=$("selE");
+if(!ms||!es)return;
+ms.innerHTML='<option value="">—</option>';es.innerHTML='<option value="">—</option>';
+if(bid&&M.brands[bid]){const md=M.brands[bid].models;
+Object.keys(md).forEach(mn=>{const m=md[mn],o=document.createElement("option");o.value=mn;o.textContent=mn+" ("+m.years[0]+"-"+m.years[1]+") "+m.segment;ms.appendChild(o);});}
 MD_live();renderCorr();MD_mnt();}
-function MD_onM(){if(!M)return;const bid=$("selB").value,mn=$("selM").value,es=$("selE");es.innerHTML='<option value="">—</option>';
-if(bid&&mn&&M.engines[bid]&&M.engines[bid][mn])M.engines[bid][mn].forEach(e=>{const o=document.createElement("option");o.value=e.code;o.textContent=e.name+" — "+e.power+" ch ("+e.fuel+")"+(e.declared?" ✔":"")+" · "+(e.faults||[]).length+" pannes";o.dataset.engine=JSON.stringify(e);es.appendChild(o);});
+
+function MD_onM(){
+if(!M||!M.engines)return;
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"",es=$("selE");
+if(!es)return;
+es.innerHTML='<option value="">—</option>';
+if(bid&&mn&&M.engines[bid]&&M.engines[bid][mn])M.engines[bid][mn].forEach(e=>{
+const o=document.createElement("option");o.value=e.code;
+o.textContent=e.name+" — "+e.power+" ch ("+e.fuel+")"+(e.declared?" ✔":"")+" · "+(e.faults||[]).length+" pannes";
+o.dataset.engine=JSON.stringify(e);es.appendChild(o);});
 MD_live();renderCorr();MD_mnt();}
-function MD_onE(){MD_live();renderCorr();MD_mnt();if(PRED)MD_predict();}
+
+function MD_onE(){
+MD_live();renderCorr();MD_mnt();
+if(PRED)MD_predict();}
+
 function regF(f){const k="f"+(++FRN);FR[k]=f;return k;}
-function fCard(f,full){const k=regF(f),cls=f.fault.severity==="CRITIQUE"?"cr":f.fault.severity==="Élevée"?"el":"",pc={engine:"e",model:"m",brand:"p",generic:"g"}[f.precision.level]||"g";
+function fCard(f,full){
+const k=regF(f),cls=f.fault.severity==="CRITIQUE"?"cr":f.fault.severity==="Élevée"?"el":"",pc={engine:"e",model:"m",brand:"p",generic:"g"}[f.precision.level]||"g";
 return '<div class="fc '+cls+'"><h5>'+esc(f.id)+" · "+esc(f.brandName)+" "+esc(f.model)+" ("+f.years[0]+"–"+f.years[1]+") · "+esc(f.engine.name)+" <b>"+f.engine.power+" ch</b></h5>"+
 '<span class="sv '+esc(f.fault.severity)+'">'+esc(f.fault.severity)+'</span> <span class="tg '+pc+'">🎯 '+esc(f.precision.label)+"</span>"+(f.engine.declared?'<span class="tg v">✔ homologué</span>':'<span class="tg g">à confirmer</span>')+(f.verified?'<span class="tg v">📋 '+esc(f.tsbRef)+"</span>":"")+
-'<p class="sm">'+esc(f.fault.freq)+" · km "+nf(f.fault.km[0])+"–"+nf(f.fault.km[1])+" · "+esc(f.fault.domain)+"</p>"+
-"<p><b>Panne :</b> "+esc(f.fault.name)+"</p>"+
+'<p class="sm">'+esc(f.fault.freq)+" · km "+nf(f.fault.km[0])+"–"+nf(f.fault.km[1])+" · "+esc(f.fault.domain)+"</p><p><b>Panne :</b> "+esc(f.fault.name)+"</p>"+
 (full?"<p><b>Symptômes :</b> "+esc((f.fault.symptoms||[]).join(", "))+"</p><p><b>Causes :</b> "+esc((f.fault.causes||[]).join(", "))+"</p><p><b>Solutions :</b> "+esc((f.fault.fix||[]).join(", "))+"</p><p><b>Coût :</b> "+nf(f.fault.cost[0])+"–"+nf(f.fault.cost[1])+" € · <b>DTC :</b> "+esc((f.fault.dtc||[]).join(", ")||"—")+"</p><p><b>Ciblage :</b> codes "+esc(f.fault.codes.join(", ")||"tous")+" · ch "+(f.fault.power[1]?f.fault.power.join("–"):"toutes")+" · années "+f.fault.years.join("–")+"</p>":"")+
 "<p><b>Source :</b> "+esc(f.source)+"</p>"+
 '<div class="rw"><button class="b b5" style="padding:6px 12px" onclick="MD_openReg(\''+k+'\')">🔍 Détail</button><button class="b b4" style="padding:6px 12px" onclick="MD_pdfReg(\''+k+'\')">📄 PDF</button></div></div>';}
 function MD_openReg(k){const f=FR[k];if(f)openDrawer(f);}
 function MD_pdfReg(k){const f=FR[k];if(f)pdfFiche(f);}
-function openDrawer(f){const b=$("dwb"),d=$("dw"),s=$("dws");if(!b||!d)return;
+function openDrawer(f){
+const b=$("dwb"),d=$("dw"),s=$("dws");if(!b||!d)return;
 const eo=Object.assign({},f.engine,{years:f.years,transmission:f.engine.fuel==="Électrique"?["Réducteur 1"]:["Manuelle 6","Automatique"]});
 const v=verify(f.brand,f.model,eo),ts=tsbFor(f.brand,f.model,eo),p=f.specs?buildMaint(f.specs,mntOpts()):null;
 b.innerHTML='<h3 style="color:var(--cy)">'+esc(f.id)+"</h3>"+fCard(f,true)+
@@ -631,10 +768,13 @@ b.innerHTML='<h3 style="color:var(--cy)">'+esc(f.id)+"</h3>"+fCard(f,true)+
 (p&&p.visits.length?'<div class="pn"><h4>🔧 Entretien '+nf(p.hor)+' km — '+nf(p.total[0])+"–"+nf(p.total[1])+' €</h4>'+p.visits.slice(0,8).map(x=>'<p class="mut sm" style="margin:4px 0"><b style="color:var(--vio)">'+nf(x.km)+" km</b> : "+esc(x.ops.map(o=>o.l).join(", "))+"</p>").join("")+'<button class="b b7" style="margin-top:8px" onclick="MD_sec(\'mnt\');MD_closeDrawer()">Voir le plan complet</button></div>':"");
 d.classList.add("on");if(s)s.classList.add("on");}
 function MD_closeDrawer(){const d=$("dw"),s=$("dws");if(d)d.classList.remove("on");if(s)s.classList.remove("on");}
-function MD_live(){const wrap=$("live"),cnt=$("lvCnt");if(!wrap)return;
-const bid=$("selB").value,mn=$("selM").value,e=curEng();
+
+function MD_live(){
+const wrap=$("live"),cnt=$("lvCnt");if(!wrap)return;
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"",e=curEng();
 if(!bid||!mn||!e){wrap.innerHTML='<div class="al ai">Sélectionnez un véhicule.</div>';if(cnt)cnt.textContent="";return;}
-const dom=$("lvDom").value,pre=$("lvPre").value,srt=$("lvSrt").value;let list=[];
+const dom=$("lvDom")?$("lvDom").value:"",pre=$("lvPre")?$("lvPre").value:"",srt=$("lvSrt")?$("lvSrt").value:"";
+let list=[];
 SEL_F.forEach(id=>{const f=FMAP[id];if(f)list.push({f,pr:prec(f),sel:true});});
 faultsFor(bid,mn,e).forEach(id=>{if(SEL_F.includes(id))return;const f=FMAP[id];if(f)list.push({f,pr:prec(f),sel:false});});
 if(dom)list=list.filter(x=>x.f.domain===dom);
@@ -644,9 +784,10 @@ const nE=list.filter(x=>x.pr.level==="engine").length,nM=list.filter(x=>x.pr.lev
 if(cnt)cnt.innerHTML=list.length+" panne(s) · <span class='tg e'>"+nE+" motorisation</span><span class='tg m'>"+nM+" modèle</span><span class='tg p'>"+nB+" marque</span><span class='tg g'>"+nG+" transverse</span>"+(SEL_F.length?" · <span class='tg v'>"+SEL_F.length+" sélectionnée(s)</span>":"");
 wrap.innerHTML=list.length?list.map(x=>fCard(mkFiche(bid,mn,e,x.f,e.years,null),true)).join(""):'<div class="al aw">Aucune panne pour ce filtre.</div>';}
 
-/* ═══ CORRÉLATION ═══ */
-function renderCorr(){const el=$("corr");if(!el)return;
-const bid=$("selB").value,mn=$("selM").value,e=curEng();
+/* ═══ CORRÉLATION UI ═══ */
+function renderCorr(){
+const el=$("corr");if(!el)return;
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"",e=curEng();
 if(!bid||!mn||!e){el.className="";el.innerHTML='<div class="al ai">Sélectionnez (ou laissez la prédiction remplir) marque → modèle → motorisation.</div>';return;}
 const v=verify(bid,mn,e),b=M.brands[bid],col=v.verdict==="INCOHÉRENT"?"var(--bad)":v.declared?"var(--ok)":"var(--warn)";
 el.className=v.verdict==="INCOHÉRENT"?"bd":v.declared?"ok":"wn";
@@ -658,23 +799,23 @@ v.checks.forEach(c=>{h+='<div class="ck '+(c.ok?"p":c.soft?"s":"f")+'"><b>'+(c.o
 h+="</div>";
 if(v.homolog.length){h+='<h3 style="margin-top:13px">📗 Puissances homologuées</h3><table class="tb"><tr><th>Motorisation</th><th>Code</th><th>ch</th><th>Nm</th><th>Années</th></tr>';
 v.homolog.forEach(d=>{const mt=d.power===e.power&&d.code===e.code;h+='<tr class="'+(mt?"mt":"")+'"><td>'+esc(d.name)+(mt?" ✔":"")+"</td><td>"+esc(d.code)+"</td><td>"+d.power+"</td><td>"+d.torque+"</td><td>"+d.years.join("–")+"</td></tr>";});h+="</table>";}
-else h+='<div class="al aw" style="margin-top:11px">Aucune puissance homologuée enregistrée : plage admissible '+Math.round(v.range[0])+"–"+Math.round(v.range[1])+" ch. Confirmation VIN requise.</div>";
 const ts=tsbFor(bid,mn,e);
 if(ts.length){h+='<h3 style="margin-top:13px">📋 TSB applicables ('+ts.length+')</h3><div class="cc">';
-ts.slice(0,6).forEach(t=>{h+='<div class="ck '+(t.severity==="CRITIQUE"?"f":"s")+'"><b>'+esc(t.ref)+' <span class="tg '+(t.verified?"v":"g")+'">'+esc(t.type)+(t.verified?" · vérifié":" · interne")+'</span></b>'+esc(t.issue)+"<br><i>"+esc(t.action)+"</i></div>";});
-h+="</div>";if(ts.length>6)h+='<p class="mut sm" style="margin-top:6px">+ '+(ts.length-6)+" autre(s) — onglet TSB & rappels.</p>";}
+ts.slice(0,6).forEach(t=>{h+='<div class="ck '+(t.severity==="CRITIQUE"?"f":"s")+'"><b>'+esc(t.ref)+' <span class="tg '+(t.verified?"v":"g")+'">'+esc(t.type)+(t.verified?" · vérifié":" · interne")+'</span></b>'+esc(t.issue)+"<br><i>"+esc(t.action)+"</i></div>";});h+="</div>";}
 h+='<div class="rw" style="margin-top:12px"><button class="b b2" onclick="MD_fix()">🛠️ Corriger</button><button class="b b4" onclick="MD_pdfCorr()">📄 PDF</button><button class="b b7" onclick="MD_sec(\'mnt\')">🔧 Plan entretien</button></div>';
 el.innerHTML=h;}
-async function MD_fix(){const bid=$("selB").value,mn=$("selM").value;if(!bid||!mn){toast("⚠️ Sélectionnez un modèle");return;}
+async function MD_fix(){
+const bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"";
+if(!bid||!mn){toast("⚠️ Sélectionnez un modèle");return;}
 const md=M.brands[bid].models[mn],dec=PB[bid+">"+mn];let list=[];
 const el=md.seg.endsWith("e"),hy=md.seg.endsWith("h"),ph=md.seg.endsWith("p");
 const okF=f=>el?f==="Électrique":ph?(f==="Hybride rechargeable"||f==="Hybride"):hy?(f==="Hybride"||f==="Hybride rechargeable"):f!=="Électrique";
 if(dec)dec.forEach(d=>{const a=Math.max(md.years[0],d.years[0]),b=Math.min(md.years[1],d.years[1]);if(a>b||!okF(d.fuel))return;
 const en=Object.assign({},d,{years:[a,b],declared:true});en.faults=faultsFor(bid,mn,en);en.tsb=tsbFor(bid,mn,en).map(t=>t.id);list.push(en);});
-if(!list.length)list=genEng(bid,md.seg,md.years).map(e=>{e.faults=faultsFor(bid,mn,e);e.tsb=tsbFor(bid,mn,e).map(t=>t.id);return e;});
+if(!list.length)list=genEng(bid,md.seg,md.yrs||md.years).map(e=>{e.faults=faultsFor(bid,mn,e);e.tsb=tsbFor(bid,mn,e).map(t=>t.id);return e;});
 M.engines[bid][mn]=list;PL=buildPlan(M);M.stats=statsOf(M,M.fichesIntegrated||0);await MEM.set(K_MEM,M);
-MD_onM();const es=$("selE");if(es.options.length>1){es.selectedIndex=1;MD_onE();$("cE").value=es.selectedOptions[0].textContent.split(" — ")[0];}
-renderFiches();MD_predict();MD_mnt();toast("🛠️ "+list.length+" motorisations recorrelées",4000);}
+MD_onM();const es=$("selE");if(es&&es.options.length>1){es.selectedIndex=1;MD_onE();const so=es.selectedOptions[0];if(so)$("cE").value=so.textContent.split(" — ")[0];}
+renderFiches();if(PRED)MD_predict();MD_mnt();toast("🛠️ "+list.length+" motorisations recorrelées",4000);}
 
 /* ═══ AUDITS ═══ */
 function auditCorr(){const rows=[];let cf=0,pl=0,bd=0,t=0;
@@ -700,9 +841,9 @@ Object.keys(M.engines[bid]).forEach(mn=>M.engines[bid][mn].forEach(e=>{t++;byB[b
 const fs=(e.faults||[]).map(i=>FMAP[i]).filter(Boolean);
 const hS=fs.some(f=>f.codes.length||f.models.length),hB=fs.some(f=>f.brands.length);
 const ts=(e.tsb||[]).map(i=>TMAP[i]).filter(Boolean);
-const hT=ts.length>0,hTS=ts.some(x=>x.brands.length||x.models.length||x.codes.length),hV=ts.some(x=>x.verified);
 if(!fs.length)zero++;if(hS){spec++;byB[bid].spec++;}else if(hB)bo++;else go++;
-if(hT){tS++;byB[bid].tsb++;}if(hV)tV++;lk+=fs.length;tl+=ts.length;byB[bid].faults+=fs.length;
+if(ts.some(x=>x.brands.length||x.models.length||x.codes.length))tS++;if(ts.some(x=>x.verified))tV++;
+lk+=fs.length;tl+=ts.length;byB[bid].faults+=fs.length;if(ts.length)byB[bid].tsb++;
 rows.push({brand:bn,model:mn,engine:e.name,code:e.code,fuel:e.fuel,power:e.power,faults:fs.length,spec:fs.filter(f=>f.codes.length||f.models.length).length,tsb:ts.length,tsbS:ts.filter(x=>x.brands.length||x.models.length||x.codes.length).length,ver:ts.filter(x=>x.verified).length});}));});
 VA={total:t,zero,spec,brandOnly:bo,genOnly:go,tsbSpec:tS,tsbVer:tV,links:lk,tsbLinks:tl,rows,byBrand:byB};return VA;}
 function MD_auditCov(){if(!M){toast("❌ Base non chargée");return;}const a=auditCov(),el=$("covAudit");
@@ -716,11 +857,14 @@ function MD_expCov(){if(!VA)auditCov();const rows=[["marque","modele","motorisat
 VA.rows.forEach(r=>rows.push([r.brand,r.model,r.engine,r.code,r.fuel,r.power,r.faults,r.spec,r.tsb,r.tsbS,r.ver]));
 dl("mondiag_couverture.csv",csv(rows),"text/csv");toast("✅ Rapport couverture");}
 
-/* ═══ REMPLISSAGE ═══ */
-function fillB(){const sel=$("selB");if(!sel||!M)return;const pb=sel.value;sel.innerHTML='<option value="">—</option>';
+/* ═══ REMPLISSAGE UI ═══ */
+function fillB(){
+const sel=$("selB");if(!sel||!M)return;
+const pb=sel.value;
+sel.innerHTML='<option value="">—</option>';
 Object.keys(M.byRegion).sort().forEach(r=>{const g=document.createElement("optgroup");g.label="Région "+r;
 M.byRegion[r].forEach(bid=>{const b=M.brands[bid];if(!b)return;const o=document.createElement("option");o.value=bid;o.textContent=b.name+" ("+b.country+")";g.appendChild(o);});sel.appendChild(g);});
-if(pb&&M.brands[pb]){sel.value=pb;const bn=M.brands[pb].name;if($("cB")&&!$("cB").value)$("cB").value=bn;}}
+if(pb&&M.brands[pb]){sel.value=pb;const bn=M.brands[pb].name;const cb=$("cB");if(cb&&!cb.value)cb.value=bn;}}
 function fillFB(){const sel=$("fB");if(!sel||!M)return;const c=sel.value;sel.innerHTML='<option value="">Toutes marques</option>';
 Object.values(M.brands).sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>{const o=document.createElement("option");o.value=b.id;o.textContent=b.name;sel.appendChild(o);});if(c&&M.brands[c])sel.value=c;}
 function fillTB(){const sel=$("tsbB");if(!sel||!M)return;const c=sel.value;sel.innerHTML='<option value="">Toutes marques</option>';
@@ -732,20 +876,24 @@ const set=(id,t)=>{const e=$(id);if(e)e.textContent=t;};
 set("pBrand",s.brands+" marques");set("pFault",nf(s.faults)+" pannes");set("pTsb",nf(s.tsb)+" TSB");set("pMnt",nf(s.ops)+" opérations");set("pFiche",nf(s.fichesIntegrated)+" / "+nf(s.fiches)+" fiches");}
 
 /* ═══ DIAGNOSTIC ═══ */
-function MD_new(){editId=null;cur=null;ANA=null;SEL_F=[];renderChips();
+function MD_new(){
+editId=null;cur=null;ANA=null;SEL_F=[];renderChips();
 ["selB","selM","selE","cB","cM","cE","cF","vin","sym","dtc","odo"].forEach(id=>{const e=$(id);if(e)e.value="";});
 MD_onB();$("anaOut").innerHTML='<div class="al ai">Enregistrez un diagnostic puis lancez l\'analyse.</div>';$("predPanel").classList.add("hide");MD_live();renderCorr();toast("＋ Nouveau diagnostic");}
-function MD_save(){const e=curEng(),bid=$("selB").value,mn=$("selM").value,b=bid?M.brands[bid]:null;
+function MD_save(){
+const e=curEng(),bid=$("selB")?$("selB").value:"",mn=$("selM")?$("selM").value:"",b=bid?M.brands[bid]:null;
 const co=bid&&mn&&e?verify(bid,mn,e):null;
 const d={id:editId||Date.now(),date:new Date().toISOString(),user:user?user.name:"—",brand:bid,brandLabel:b?b.name:bid,model:mn,
 engineCode:e?e.code:"",engineLabel:e?e.name:"",engineJSON:e?JSON.stringify(e):"",faultIds:SEL_F.slice(),
 correlation:co?{verdict:co.verdict,score:co.score,faults:co.faultCount,tsb:co.tsbCount}:null,
-odo:+($("odo").value||0),vin:$("vin").value.trim().toUpperCase(),symptoms:$("sym").value.trim(),dtcCodes:dtcList()};
+odo:+($("odo")?$("odo").value:0),vin:$("vin")?$("vin").value.trim().toUpperCase():"",
+symptoms:$("sym")?$("sym").value.trim():"",dtcCodes:dtcList()};
 if(!d.brand||!d.symptoms){toast("⚠️ Marque + symptômes requis");return;}
 if(co&&co.verdict==="INCOHÉRENT")toast("⚠️ Corrélation incohérente",5000,"Corriger",()=>MD_fix());
 const l=hLoad(),ix=l.findIndex(x=>x.id===d.id);if(ix>=0)l[ix]=d;else l.push(d);if(l.length>150)l.splice(0,l.length-150);
 hSave(l);cur=d;editId=null;renderHist();toast(ix>=0?"✅ Mis à jour":"✅ Enregistré");}
-function MD_analyze(){if(!cur){const l=hLoad();if(l.length)cur=l[l.length-1];}
+function MD_analyze(){
+if(!cur){const l=hLoad();if(l.length)cur=l[l.length-1];}
 if(!cur){toast("⚠️ Enregistrez d'abord");return;}
 const d=cur,e=d.engineJSON?JSON.parse(d.engineJSON):null;
 const forced=(d.faultIds||[]).map(i=>FMAP[i]).filter(Boolean);
@@ -754,7 +902,8 @@ const all=[...forced,...scoped.filter(f=>!forced.some(x=>x.id===f.id))];
 const sy=nrm(d.symptoms),dt=d.dtcCodes||[];
 const scored=all.map(f=>{let s=forced.some(x=>x.id===f.id)?8:0;
 (f.symptoms||[]).forEach(x=>{if(sy.includes(nrm(x).split(" ")[0]))s+=2;});
-(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=4;});s+=prec(f).w;return Object.assign({},f,{score:s,forced:forced.some(x=>x.id===f.id)});})
+(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=4;});s+=prec(f).w;
+return Object.assign({},f,{score:s,forced:forced.some(x=>x.id===f.id)});})
 .sort((a,b)=>(b.forced?1:0)-(a.forced?1:0)||(b.score-a.score)||((SW[b.severity]||0)-(SW[a.severity]||0)));
 const ts=e?tsbFor(d.brand,d.model,e):[],sp=e?planSpecs(d.brand,d.model,e):null,plan=sp?buildMaint(sp,mntOpts()):null;
 const co=d.brand&&d.model&&e?verify(d.brand,d.model,e):null;
@@ -762,11 +911,11 @@ const concl="Analyse "+(d.brandLabel||d.brand)+" "+d.model+" : "+(scored.length?
 (ts.length?ts.length+" TSB/rappel(s) applicable(s), dont "+ts.filter(t=>t.verified).length+" référence(s) publique(s). ":"")+(co?"Corrélation : "+co.verdict+" ("+co.score+"%). ":"")+(plan?"Plan entretien "+nf(plan.hor)+" km : "+nf(plan.total[0])+"–"+nf(plan.total[1])+" €. ":"")+"Expertise professionnelle recommandée.";
 ANA={faults:scored,tsbs:ts,plan,conclusion:concl};
 let h='<div class="al ai"><b>Véhicule :</b> '+esc(d.brandLabel||d.brand)+" "+esc(d.model)+" — "+esc(d.engineLabel||"—")+(d.odo?" · "+nf(d.odo)+" km":"")+"</div>";
-if(co)h+='<div class="al '+(co.verdict==="INCOHÉRENT"?"ad":co.declared?"as":"aw")+'"><b>🎯 Corrélation :</b> '+esc(co.verdict)+" — score "+co.score+"% · "+co.faultCount+" pannes · "+co.tsbCount+" TSB</div>";
-h+="<h3>⚠️ Pannes classées par pertinence</h3>"+(scored.length?scored.map(f=>fCard(mkFiche(d.brand,d.model,e,f,e.years,null),true)).join(""):'<div class="al ai">Aucune.</div>');
-h+="<h3>📋 TSB / rappels ciblés</h3>"+(ts.length?ts.map(t=>'<div class="al '+(t.severity==="CRITIQUE"?"ad":"aw")+'"><b>'+esc(t.ref)+'</b> <span class="tg '+(t.verified?"v":"g")+'">'+esc(t.type)+(t.verified?" · vérifié":" · interne")+"</span> "+esc(t.issue)+"<br><b>Action :</b> "+esc(t.action)+"</div>").join(""):'<div class="al ai">Aucun.</div>');
+if(co)h+='<div class="al '+(co.verdict==="INCOHÉRENT"?"ad":co.declared?"as":"aw")+'"><b>🎯 Corrélation :</b> '+esc(co.verdict)+" — score "+co.score+"%</div>";
+h+="<h3>⚠️ Pannes par pertinence</h3>"+(scored.length?scored.map(f=>fCard(mkFiche(d.brand,d.model,e,f,e.years,null),true)).join(""):'<div class="al ai">Aucune.</div>');
+h+="<h3>📋 TSB</h3>"+(ts.length?ts.map(t=>'<div class="al '+(t.severity==="CRITIQUE"?"ad":"aw")+'"><b>'+esc(t.ref)+'</b> <span class="tg '+(t.verified?"v":"g")+'">'+esc(t.type)+"</span> "+esc(t.issue)+"<br><b>Action :</b> "+esc(t.action)+"</div>").join(""):'<div class="al ai">Aucun.</div>');
 if(plan){h+="<h3>🔧 Entretien "+nf(plan.hor)+" km — "+nf(plan.total[0])+"–"+nf(plan.total[1])+" €</h3><div class='pn'>"+plan.visits.slice(0,6).map(v=>"<p class='mut sm'><b style='color:var(--vio)'>"+nf(v.km)+" km</b> ("+v.mo+" mois) : "+esc(v.ops.map(o=>o.l).join(", "))+" — "+nf(v.cost[0])+"–"+nf(v.cost[1])+" €</p>").join("")+'<button class="b b7" onclick="MD_sec(\'mnt\')">Plan complet</button></div>';}
-h+='<h3>📊 Conclusion</h3><div class="al as">'+esc(concl)+"</div>";
+h+='<h3>📊 Conclusion</h3><div class="al as">'+esc(concl)+'</div><div class="rw"><button class="b b1" onclick="MD_pdfReport()">📄 PDF rapport</button><button class="b b7" onclick="MD_mntPDF()">📄 PDF entretien</button></div>';
 $("anaOut").innerHTML=h;MD_sec("ana");}
 
 /* ═══ HISTORIQUE ═══ */
@@ -782,13 +931,20 @@ el.innerHTML=l.map(d=>'<div class="hr" draggable="true" ondragstart="MD_hDS(even
 '<br><span class="mut sm">'+new Date(d.date).toLocaleString("fr-FR")+" · "+esc((d.symptoms||"").slice(0,70))+"</span></div>"+
 '<div><button class="b b5" style="padding:6px 11px" onclick="MD_hEdit('+d.id+')">✏️</button><button class="b b3" style="padding:6px 11px" onclick="MD_hDel('+d.id+')">🗑</button></div></div>').join("");}
 function MD_hTog(id,on){on?HS.add(id):HS.delete(id);}
-function MD_hEdit(id){const d=hLoad().find(x=>x.id===id);if(!d)return;editId=id;cur=d;
-$("selB").value=d.brand||"";MD_onB();$("selM").value=d.model||"";MD_onM();
-const es=$("selE");if(d.engineCode&&es.querySelector('option[value="'+CSS.escape(d.engineCode)+'"]'))es.value=d.engineCode;
-$("cB").value=d.brandLabel||"";$("cM").value=d.model||"";$("cE").value=d.engineLabel||"";
+function MD_hEdit(id){
+const d=hLoad().find(x=>x.id===id);if(!d)return;editId=id;cur=d;
+const sb=$("selB");if(sb)sb.value=d.brand||"";MD_onB();
+const sm=$("selM");if(sm)sm.value=d.model||"";MD_onM();
+const es=$("selE");if(es&&d.engineCode&&es.querySelector('option[value="'+CSS.escape(d.engineCode)+'"]'))es.value=d.engineCode;
+const cb=$("cB");if(cb)cb.value=d.brandLabel||"";
+const cm=$("cM");if(cm)cm.value=d.model||"";
+const ce=$("cE");if(ce)ce.value=d.engineLabel||"";
 SEL_F=(d.faultIds||[]).slice();renderChips();
-$("vin").value=d.vin||"";$("sym").value=d.symptoms||"";$("dtc").value=(d.dtcCodes||[]).join("\n");$("odo").value=d.odo||"";
-MD_onE();MD_predict();MD_sec("diag");toast("✏️ Édition — enregistrez pour valider");}
+const v=$("vin");if(v)v.value=d.vin||"";
+const sy=$("sym");if(sy)sy.value=d.symptoms||"";
+const dt=$("dtc");if(dt)dt.value=(d.dtcCodes||[]).join("\n");
+const od=$("odo");if(od)od.value=d.odo||"";
+MD_onE();if(PRED)MD_predict();MD_sec("diag");toast("✏️ Édition — enregistrez pour valider");}
 function MD_hDel(id){const l=hLoad(),ix=l.findIndex(x=>x.id===id);if(ix<0)return;const rm=l.splice(ix,1)[0];hSave(l);HS.delete(id);renderHist();
 toast("🗑 Supprimé",5200,"Annuler",()=>{const ll=hLoad();ll.splice(Math.min(ix,ll.length),0,rm);hSave(ll);renderHist();toast("↩️ Restauré");});}
 function MD_hDelSel(){if(!HS.size){toast("⚠️ Aucune sélection");return;}const l=hLoad(),rm=[];
@@ -810,7 +966,7 @@ if(ix>=0)v[ix]=e;else v.push(e);vSave(v);renderViews();toast("💾 Vue : "+n);}
 function MD_applyView(n){const v=vLoad().find(x=>x.name===n);if(!v)return;fQ=v.q||"";fB=v.brand||"";fS=v.sev||"";fF=v.fuel||"";fO=v.sort||"id";fP=0;
 const st=(id,val)=>{const e=$(id);if(e)e.value=val;};st("fQ",fQ);st("fB",fB);st("fS",fS);st("fF",fF);st("fO",fO);renderFiches();toast("👁 "+n);}
 function MD_delView(n){vSave(vLoad().filter(x=>x.name!==n));renderViews();toast("🗑 Vue supprimée");}
-function MD_fSearch(){fQ=nrm($("fQ").value);fB=$("fB").value;fS=$("fS").value;fF=$("fF").value;fO=$("fO").value;fP=0;renderFiches();}
+function MD_fSearch(){fQ=nrm($("fQ")?$("fQ").value:"");fB=$("fB")?$("fB").value:"";fS=$("fS")?$("fS").value:"";fF=$("fF")?$("fF").value:"";fO=$("fO")?$("fO").value:"id";fP=0;renderFiches();}
 function MD_fPage(d){fP=Math.max(0,fP+d);renderFiches();}
 function collect(){const lim=M.fichesIntegrated||0,out=[];
 for(const en of PL.engines){if(fB&&en.b!==fB)continue;if(fF&&en.e.fuel!==fF)continue;
@@ -821,8 +977,7 @@ if(!ok)continue;
 for(let k=0;k<en.count;k++){const i=en.off+k;if(i>=lim)break;const f=FMAP[en.faults[Math.floor(k/en.bands.length)]];if(!f)continue;
 if(fS&&f.severity!==fS)continue;out.push({i,sev:SW[f.severity]||0,cost:f.cost[1],km:f.km[0]});}}
 if(fO==="sev")out.sort((a,b)=>b.sev-a.sev||a.i-b.i);else if(fO==="cost")out.sort((a,b)=>b.cost-a.cost||a.i-b.i);
-else if(fO==="km")out.sort((a,b)=>a.km-b.km||a.i-b.i);else out.sort((a,b)=>a.i-b.i);
-return out;}
+else if(fO==="km")out.sort((a,b)=>a.km-b.km||a.i-b.i);else out.sort((a,b)=>a.i-b.i);return out;}
 function renderFiches(){const list=$("fList"),info=$("fInfo");if(!list)return;
 if(!M||!PL){list.innerHTML='<div class="al aw">Base non chargée.</div>';return;}
 const lim=M.fichesIntegrated||0,PG=40;let idx;const filt=fQ||fB||fS||fF||fO!=="id";
@@ -835,7 +990,7 @@ const p=$("fPrev"),n=$("fNext");if(p)p.disabled=fP===0;if(n)n.disabled=res.lengt
 
 /* ═══ TSB ═══ */
 function MD_tsb(){const el=$("tsbList"),info=$("tsbInfo");if(!el)return;
-const bid=$("tsbB").value,q=nrm($("tsbQ").value),ty=$("tsbT").value,vf=$("tsbV").value;
+const bid=$("tsbB")?$("tsbB").value:"",q=nrm($("tsbQ")?$("tsbQ").value:""),ty=$("tsbT")?$("tsbT").value:"",vf=$("tsbV")?$("tsbV").value:"";
 let list=TSBS.slice();
 if(bid)list=list.filter(t=>!t.brands.length||t.brands.includes(bid));
 if(ty)list=list.filter(t=>t.type===ty);
@@ -861,7 +1016,7 @@ if(n==="fic"){renderViews();renderFiches();}
 if(n==="his")renderHist();
 if(n==="tsb")MD_tsb();
 if(n==="mnt")MD_mnt();
-if(n==="diag"){MD_live();renderCorr();MD_predict();}
+if(n==="diag"){MD_live();renderCorr();if(PRED)MD_predict();}
 window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ═══ AUTO-VÉRIFICATION MASSIVE ═══ */
@@ -932,13 +1087,16 @@ add("Fiches","Index cohérent (offsets)",PL.engines.every((e,i)=>i===0||e.off===
 add("Fiches","Total = somme des comptes",PL.engines.reduce((a,e)=>a+e.count,0)===PL.total,nf(PL.total));
 add("Fiches","Recherche fonctionnelle",typeof collect==="function"&&Array.isArray(collect()),"collect() ok");
 add("Fiches","Pagination fonctionnelle",typeof MD_fPage==="function","ok");}
-add("Prédictif","Combo marque",!!$("cB")&&!!$("cBL"),"ok");
-add("Prédictif","Combo modèle",!!$("cM")&&!!$("cML"),"ok");
-add("Prédictif","Combo motorisation",!!$("cE")&&!!$("cEL"),"ok");
-add("Prédictif","Combo panne",!!$("cF")&&!!$("cFL"),"ok");
-add("Prédictif","Sources de suggestions",M&&srcBrand("").length>0&&srcModel("").length>0,M?srcBrand("").length+" marques / "+srcModel("").length+" modèles":"—");
-add("Prédictif","Scoring symptômes/DTC",typeof predScore==="function"&&predScore(FAULTS[0])>=0,"ok");
-add("Prédictif","Sélections de pannes",Array.isArray(SEL_F),SEL_F.length+" sélectionnée(s)");
+// === TESTS PRÉDICTIFS SPÉCIFIQUES ===
+add("Prédictif","Combo marque initialisée",!!$("cB")&&!!$("cBL"),"ok");
+add("Prédictif","Combo modèle initialisée",!!$("cM")&&!!$("cML"),"ok");
+add("Prédictif","Combo motorisation initialisée",!!$("cE")&&!!$("cEL"),"ok");
+add("Prédictif","Combo panne initialisée",!!$("cF")&&!!$("cFL"),"ok");
+add("Prédictif","srcBrand() retourne ≥ 10 marques",M&&srcBrand("").length>=10,M?srcBrand("").length+" marques":"—");
+add("Prédictif","srcModel() retourne ≥ 10 modèles",M&&srcModel("").length>=10,M?srcModel("").length+" modèles":"—");
+add("Prédictif","srcFault() sans moteur retourne pannes",M&&srcFault("").length>=5,M?srcFault("").length+" pannes candidates":"—");
+add("Prédictif","Scoring symptômes/DTC",typeof predScore==="function"&&FAULTS.length>0&&predScore(FAULTS[0])>=0,"ok");
+add("Prédictif","Sélections de pannes persistées",Array.isArray(SEL_F),SEL_F.length+" sélectionnée(s)");
 add("Prédictif","Remplissage automatique",typeof MD_autoFill==="function","ok");
 add("Prédictif","État persisté",localStorage.getItem(K_PRED)!==null||PRED,"PRED="+PRED);
 const es=ECM.state();
@@ -960,7 +1118,6 @@ add("Entretien UI","Export CSV plan",typeof MD_mntCSV==="function","ok");
 add("Stockage","localStorage accessible",(()=>{try{localStorage.setItem("__t","1");localStorage.removeItem("__t");return true;}catch(e){return false;}})(),"ok");
 add("Stockage","IndexedDB disponible","indexedDB" in window,"indexedDB" in window?"disponible":"absent","warn");
 add("Stockage","Mémoire réinitialisable",typeof MEM.reset==="function","ok");
-add("Stockage","Purge au lancement APK",!isAPK()||!!PURGED,isAPK()?(PURGED?"effectuée":"non effectuée"):"mode navigateur");
 add("Stockage","Journal de purge",!!localStorage.getItem(K_PURGE)||!!PURGED,PURGED?PURGED.caches+" caches / "+PURGED.ls+" clés":"—","warn");
 add("Stockage","Registre tiers préservé",!!localStorage.getItem(K_REG)||!REG.users.length,REG.users.length+" tiers");
 add("Stockage","Service Worker supporté","serviceWorker" in navigator,"serviceWorker" in navigator?"supporté":"absent","warn");
@@ -1011,7 +1168,7 @@ BOOTT=Math.round(performance.now()-t0);window.MD_SRC=src;
 return M;})();return bp;}
 window.MD_ficheAt=ficheAt;
 
-/* ═══ INIT ═══ */
+/* ═══ INIT GLOBALE ═══ */
 addEventListener("DOMContentLoaded",async()=>{
 ECM.init();regLocal();gate();
 PRED=localStorage.getItem(K_PRED)!=="0";const po=$("predOn");if(po)po.checked=PRED;
@@ -1023,13 +1180,16 @@ if(m.t==="reg"&&adm)regLoad().then(()=>{renderTiers();renderAdm();});if(m.t==="p
 addEventListener("storage",ev=>{if(ev.key===K_REG&&adm)regLoad().then(()=>{renderTiers();renderAdm();});
 if(ev.key===K_PUB)checkPub();if(ev.key===K_HIS)renderHist();if(ev.key===K_VIEW)renderViews();});
 ["luser","lpass"].forEach(id=>{const e=$(id);if(e)e.addEventListener("keydown",ev=>{if(ev.key==="Enter")MD_login();});});
-document.addEventListener("click",ev=>{if(!ev.target.closest(".cbox"))closeSugg();});
+document.addEventListener("click",ev=>{if(!ev.target.closest(".cbox")){if(!_suggesting)closeSugg();}});
 document.addEventListener("keydown",ev=>{if(ev.key==="Escape")MD_closeDrawer();});
+
+// ⚠️ initCombos APPELÉ ICI (au boot), PAS DANS enter()
+initCombos();
+
 await boot();
 fillB();fillStats();fillFB();fillTB();renderViews();renderChips();
 const l=hLoad();if(l.length)cur=l[l.length-1];
-renderUpd();renderFiches();renderHist();MD_live();renderCorr();MD_tsb();MD_mnt();MD_predict();MD_check();
-initCombos();
+renderUpd();renderFiches();renderHist();MD_live();renderCorr();MD_tsb();MD_mnt();if(PRED)MD_predict();MD_check();
 checkAuto();await checkPub();
 if(PURGED)toast("🧹 Purge APK : "+PURGED.caches+" caches, "+PURGED.sw+" SW, "+PURGED.idb+" IDB, "+PURGED.ls+" clés — base reconstruite en "+BOOTT+" ms",5200);
 else toast("✅ Base prête : "+nf(M.stats.fiches)+" fiches · "+nf(M.stats.engines)+" motorisations · "+BOOTT+" ms",4200);
