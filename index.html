@@ -4,14 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#06111c">
-<title>Mon Diag — Console ECM</title>
+<title>Mon Diag — Console ECM · Entretien 200 000 km</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2306111c'/><text y='68' x='50' text-anchor='middle' font-size='54'>🔧</text></svg>">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root{--ink:#06111c;--ink2:#0a1a28;--surf:#0f2436;--surf2:#15334a;--line:#1e4562;--line2:#2a6285;
+:root{
+--ink:#06111c;--ink2:#0a1a28;--surf:#0f2436;--surf2:#15334a;--line:#1e4562;--line2:#2a6285;
 --cy:#22d3ee;--cyd:#0e7490;--lime:#a3e635;--amb:#f59e0b;--red:#ef4444;--mag:#e879f9;--blu:#38bdf8;--vio:#a78bfa;
 --sand:#e8dfcc;--mist:#9db6c9;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;
 --ga:linear-gradient(118deg,#0e7490,#22d3ee 42%,#e879f9);--gb:linear-gradient(118deg,#f59e0b,#ef4444);
@@ -32,7 +33,7 @@ radial-gradient(1100px 560px at 12% -8%,rgba(34,211,238,.15),transparent 62%),
 radial-gradient(900px 520px at 92% 6%,rgba(232,121,249,.13),transparent 62%),
 radial-gradient(700px 420px at 50% 108%,rgba(167,139,250,.09),transparent 60%),
 linear-gradient(180deg,rgba(6,17,28,.5),rgba(6,17,28,.85) 55%,rgba(6,17,28,.95))}
-.wrap{position:relative;z-index:2;max-width:1300px;margin:0 auto;padding:14px 14px 108px}
+.wrap{position:relative;z-index:2;max-width:1300px;margin:0 auto;padding:14px 14px 118px}
 .hero{text-align:center;padding:24px 18px;background:linear-gradient(158deg,rgba(15,36,54,.93),rgba(10,26,40,.93));border:1px solid var(--line);border-radius:24px;margin-bottom:14px;backdrop-filter:blur(16px);box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(34,211,238,.16)}
 .hero h1{font-size:2.3em;font-weight:800;background:var(--ga);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .hero p{color:var(--mist);margin-top:6px;font-size:.94em}
@@ -84,7 +85,7 @@ textarea{resize:vertical;line-height:1.5}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px;margin-top:11px}
 .st{background:linear-gradient(160deg,#0f2436,#0a1a28);border:1px solid var(--line);color:var(--mist);border-radius:13px;padding:12px 8px;text-align:center;font-size:.76em;font-weight:600}
 .st b{display:block;font-size:1.5em;background:var(--ga);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:2px}
-#toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--cyd);color:var(--sand);padding:12px 20px;border-radius:24px;display:none;z-index:60;font-weight:600;box-shadow:0 14px 44px rgba(0,0,0,.66);align-items:center;gap:12px;max-width:92vw;font-size:.9em}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--surf2);border:1px solid var(--cyd);color:var(--sand);padding:12px 20px;border-radius:24px;display:none;z-index:60;font-weight:600;box-shadow:0 14px 44px rgba(0,0,0,.66);align-items:center;gap:12px;max-width:92vw;font-size:.9em}
 #toast button{background:var(--gc);border:none;border-radius:15px;padding:6px 13px;font-weight:800;cursor:pointer;color:#04121c}
 .uinfo{display:flex;justify-content:space-between;align-items:center;padding:11px 15px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:13px;margin-bottom:12px}
 .bdg{padding:4px 11px;border-radius:15px;font-size:.71em;font-weight:800;margin-left:8px}
@@ -146,4 +147,262 @@ textarea{resize:vertical;line-height:1.5}
 .ck b{color:var(--sand);display:block;margin-bottom:3px;font-size:.95em}
 .ck.p{border-left:3px solid var(--ok)}.ck.s{border-left:3px solid var(--warn)}.ck.f{border-left:3px solid var(--bad)}
 .tb{width:100%;border-collapse:collapse;margin-top:9px;font-size:.82em}
-.tb th{background:var(--surf2);color:var(--cy);text-align:left;padding:7px 9px;border-bottom:1px solid var(--line2);position:sticky;top:0;z-index
+.tb th{background:var(--surf2);color:var(--cy);text-align:left;padding:7px 9px;border-bottom:1px solid var(--line2);position:sticky;top:0;z-index:2}
+.tb td{padding:7px 9px;border-bottom:1px solid var(--line);color:var(--mist);vertical-align:top}
+.tb tr.mt td{color:var(--sand);background:rgba(52,211,153,.09);font-weight:600}
+/* ═══ ENTRETIEN ═══ */
+#mntCtl{position:sticky;top:64px;z-index:18;display:flex;gap:12px;align-items:center;overflow-x:auto;padding:11px 13px;background:rgba(10,26,40,.95);border:1px solid var(--line2);border-radius:14px;margin-bottom:12px;backdrop-filter:blur(10px)}
+#mntCtl .g{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--mist);font-size:.76em;font-weight:700}
+#mntCtl input[type=range]{width:104px;accent-color:var(--vio);padding:0;height:20px}
+#mntCtl select{width:auto;padding:5px 8px;font-size:.94em;border-radius:8px}
+#mntCtl input[type=checkbox]{width:15px;height:15px;accent-color:var(--lime);padding:0}
+#mntCtl .mb{background:var(--surf2);border:1px solid var(--line2);color:var(--vio);border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:800;font-size:.8em;white-space:nowrap}
+#mntCtl .mb:hover{border-color:var(--vio);background:var(--surf)}
+#mntCtl .ti{color:var(--vio);font-weight:800;letter-spacing:1px;font-size:.78em}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(178px,1fr));gap:9px;margin-top:10px}
+.spec .s{background:linear-gradient(160deg,rgba(21,51,74,.85),var(--ink2));border:1px solid var(--line);border-left:3px solid var(--vio);border-radius:11px;padding:11px}
+.spec .s .k{color:var(--mist);font-size:.72em;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.spec .s .v{color:var(--sand);font-size:.94em;font-weight:700;margin-top:3px;line-height:1.35}
+#mntTimeline{display:flex;gap:3px;align-items:flex-end;height:74px;margin:12px 0;padding:8px;background:var(--ink2);border:1px solid var(--line);border-radius:12px;overflow-x:auto}
+#mntTimeline .bar{flex:0 0 auto;width:15px;border-radius:4px 4px 0 0;background:var(--gf);cursor:pointer;transition:.18s;position:relative}
+#mntTimeline .bar:hover{filter:brightness(1.3);transform:scaleY(1.06)}
+#mntTimeline .bar.crit{background:var(--gb)}
+#mntTimeline .bar.big{background:var(--ge)}
+.mntwrap{max-height:560px;overflow:auto;border:1px solid var(--line);border-radius:12px}
+.mntrow{cursor:pointer}
+.mntrow:hover td{background:rgba(167,139,250,.09)}
+.opchip{display:inline-block;padding:2px 7px;border-radius:8px;font-size:.72em;font-weight:700;margin:1px 2px 1px 0;border:1px solid var(--line2);color:var(--mist);background:rgba(255,255,255,.03)}
+.opchip.crit{color:#fca5a5;border-color:rgba(239,68,68,.5);background:rgba(239,68,68,.1)}
+.opchip.hi{color:#fcd34d;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1)}
+.opchip.ev{color:#c7d2fe;border-color:rgba(167,139,250,.5);background:rgba(167,139,250,.1)}
+/* ═══ DRAWER ═══ */
+#dw{position:fixed;top:0;right:0;height:100%;width:min(580px,100%);background:linear-gradient(180deg,var(--surf),var(--ink));border-left:1px solid var(--cyd);z-index:42;transform:translateX(103%);transition:transform .36s cubic-bezier(.2,.85,.25,1);overflow:auto;padding:20px;box-shadow:-22px 0 66px rgba(0,0,0,.66)}
+#dw.on{transform:none}
+#dws{position:fixed;inset:0;background:rgba(3,9,15,.62);backdrop-filter:blur(3px);z-index:41;opacity:0;pointer-events:none;transition:.3s}
+#dws.on{opacity:1;pointer-events:auto}
+#dw .cl{position:sticky;top:0;float:right;background:var(--gb);color:#fff;border:none;border-radius:13px;padding:7px 13px;cursor:pointer;font-weight:800;z-index:3;font-size:.85em}
+/* ═══ DOCK ECM ═══ */
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:13px;align-items:center;overflow-x:auto;padding:9px 13px;background:rgba(6,17,28,.94);backdrop-filter:blur(14px);border-top:1px solid var(--line2)}
+#dock .g{display:flex;align-items:center;gap:7px;flex:0 0 auto;color:var(--mist);font-size:.75em;font-weight:700;letter-spacing:.3px}
+#dock input[type=range]{width:88px;accent-color:var(--cy);padding:0;height:20px}
+#dock input[type=checkbox]{width:15px;height:15px;accent-color:var(--lime);padding:0}
+#dock select{width:auto;padding:4px 7px;font-size:.95em;border-radius:8px}
+#dock .db{background:var(--surf2);border:1px solid var(--line2);color:var(--cy);border-radius:9px;padding:6px 10px;cursor:pointer;font-weight:800;font-size:.82em;white-space:nowrap}
+#dock .db:hover{border-color:var(--cy);background:var(--surf)}
+#dock .ti{color:var(--mag);font-weight:800;letter-spacing:1.2px;font-size:.8em}
+/* ═══ AUTO-VÉRIF ═══ */
+.chkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+#chkScore{font-size:1.9em;font-weight:800;background:var(--gd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+#checkDetail{max-height:600px;overflow:auto;padding-right:6px}
+.mut{color:var(--mist)}.sm{font-size:.84em}
+@media(max-width:820px){nav{flex-direction:column}.tab{width:100%;text-align:center}.hero h1{font-size:1.75em}#dock input[type=range]{width:64px}.cs{font-size:1.5em}.wrap{padding-bottom:124px}.sugg{max-height:220px}#mntCtl{top:auto;position:relative}#mntCtl input[type=range]{width:80px}.cc{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<canvas id="ecm"></canvas><div id="veil"></div><div id="toast"></div>
+<div id="dws" onclick="MD_closeDrawer()"></div>
+<div id="dw"><button class="cl" onclick="MD_closeDrawer()">✕ Fermer</button><div id="dwb"></div></div>
+
+<div id="dock">
+<span class="ti">ECM⌁FOND</span>
+<span class="g">Intensité<input type="range" id="eInt" min="10" max="100" value="62"></span>
+<span class="g">Vitesse<input type="range" id="eSpd" min="10" max="200" value="80"></span>
+<span class="g">Impulsions<input type="range" id="ePul" min="4" max="80" value="34"></span>
+<span class="g">Épaisseur<input type="range" id="eWid" min="5" max="40" value="14"></span>
+<span class="g"><input type="checkbox" id="eGlo" checked>Lueur</span>
+<span class="g"><input type="checkbox" id="eGrd" checked>Grille</span>
+<span class="g"><input type="checkbox" id="eWav" checked>CAN</span>
+<span class="g"><input type="checkbox" id="eHex" checked>Hex</span>
+<span class="g">Palette<select id="ePal"><option value="cy">Cyan/Magenta</option><option value="am">Ambre/Rouge</option><option value="li">Lime/Cyan</option><option value="mg">Magenta/Bleu</option></select></span>
+<button class="db" id="ePau">⏸ Pause</button><button class="db" id="eRnd">🎲 Aléa</button><button class="db" id="eRst">↺ Reset</button><button class="db" id="eExp">⬇ PNG</button>
+</div>
+
+<div class="wrap">
+<div class="hero">
+<h1>🔧 Mon Diag</h1>
+<p>Console ECM — diagnostic prédictif & plan d'entretien réel jusqu'à 200 000 km</p>
+<div class="pills"><span class="pill" id="pBrand">180 marques</span><span class="pill m" id="pFault">pannes ciblées</span><span class="pill l" id="pTsb">TSB & rappels</span><span class="pill v" id="pMnt">entretien OEM</span><span class="pill a" id="pFiche">fiches</span></div>
+</div>
+
+<div id="login" class="login">
+<h2>🔐 Connexion</h2>
+<div class="al ai">Saisie visible — aucun masquage par points.</div>
+<div class="fg"><label>Identifiant</label><input type="text" id="luser" autocomplete="off" spellcheck="false"></div>
+<div class="fg"><label>Mot de passe</label><input type="text" id="lpass" autocomplete="off" spellcheck="false"></div>
+<button class="b b1" style="width:100%" onclick="MD_login()">Se connecter</button>
+<button class="b b4" style="width:100%" onclick="MD_askAccess()">📩 Demander un accès</button>
+<div id="lmsg" style="margin-top:11px"></div>
+</div>
+
+<div id="app" class="hide">
+<div class="uinfo"><div><strong id="uname"></strong><span id="ubadge" class="bdg"></span></div><button class="b b3" onclick="MD_logout()">Déconnexion</button></div>
+<nav>
+<div class="tab on" onclick="MD_sec('diag')">🚗 Diagnostic</div>
+<div class="tab" onclick="MD_sec('mnt')">🔧 Entretien 200 000 km</div>
+<div class="tab" onclick="MD_sec('ana')">🤖 Analyse</div>
+<div class="tab" onclick="MD_sec('tsb')">📋 TSB & rappels</div>
+<div class="tab" onclick="MD_sec('fic')">📚 Fiches</div>
+<div class="tab" onclick="MD_sec('his')">🗂️ Historique</div>
+<div class="tab" onclick="MD_sec('bas')">📊 Base & audits</div>
+<div class="tab" onclick="MD_sec('maj')">🔄 MAJ & vérif</div>
+<div class="tab adm hide" onclick="MD_sec('adm')">👥 Supervision</div>
+</nav>
+
+<!-- ═══ DIAGNOSTIC ═══ -->
+<div id="diagSec" class="sec on">
+<h2>🚗 Diagnostic véhicule — mode prédictif</h2>
+<div class="rw" style="margin-bottom:12px">
+<label class="sw"><input type="checkbox" id="predOn" checked onchange="MD_setPred(this.checked)"> 🔮 Mode prédictif</label>
+<button class="b b6" id="autoFillBtn" onclick="MD_autoFill()">⚡ Remplir automatiquement</button>
+<button class="b b7" onclick="MD_sec('mnt')">🔧 Voir le plan d'entretien</button>
+</div>
+<div class="fg cbox"><label>Marque</label>
+<input id="cB" placeholder="Tapez : peugeot, bmw, byd…" autocomplete="off" spellcheck="false"><span class="mag">🔮</span>
+<div class="sugg" id="cBL"></div><select id="selB" class="hide" onchange="MD_onB()"><option value="">—</option></select></div>
+<div class="fg cbox"><label>Modèle</label>
+<input id="cM" placeholder="Tapez : 3008, golf, model 3…" autocomplete="off" spellcheck="false"><span class="mag">🔮</span>
+<div class="sugg" id="cML"></div><select id="selM" class="hide" onchange="MD_onM()"><option value="">—</option></select></div>
+<div class="fg cbox"><label>Motorisation / puissance</label>
+<input id="cE" placeholder="Tapez : 1.2 puretech 130, 2.0 tdi 150, électrique 204…" autocomplete="off" spellcheck="false"><span class="mag">🔮</span>
+<div class="sugg" id="cEL"></div><select id="selE" class="hide" onchange="MD_onE()"><option value="">—</option></select></div>
+<div class="fg cbox"><label>Type de panne connue</label>
+<input id="cF" placeholder="Tapez : courroie, adblue, dsg, batterie hv…" autocomplete="off" spellcheck="false"><span class="mag">🔮</span>
+<div class="sugg" id="cFL"></div></div>
+<div id="faultChips" style="margin:6px 0"></div>
+<div id="predPanel" class="hide"><h4>🔮 Prédictions pour ce véhicule</h4><div id="predList"></div></div>
+<div id="corr"><div class="al ai">Sélectionnez (ou laissez la prédiction remplir) marque → modèle → motorisation.</div></div>
+<div class="fg"><label>VIN (optionnel)</label><input id="vin" maxlength="17" placeholder="17 caractères"></div>
+<div class="fg"><label>Kilométrage actuel</label><input id="odo" type="number" min="0" max="600000" step="1000" placeholder="Ex : 85000"></div>
+<div class="fg"><label>Symptômes constatés</label><textarea id="sym" rows="4" placeholder="Comportement, bruits, voyants, conditions…"></textarea></div>
+<div class="fg"><label>Codes DTC (un par ligne)</label><textarea id="dtc" rows="3" placeholder="P0300&#10;P0420"></textarea></div>
+<div class="rw"><button class="b b1" onclick="MD_save()">💾 Enregistrer</button><button class="b b2" onclick="MD_analyze()">🤖 Analyser</button><button class="b b4" onclick="MD_new()">＋ Nouveau</button></div>
+<h3>🎯 Pannes ciblées pour cette motorisation</h3>
+<div class="rw">
+<select id="lvDom" onchange="MD_live()" style="width:auto"><option value="">Tous domaines</option><option value="moteur">Moteur</option><option value="emission">Antipollution</option><option value="transmission">Transmission</option><option value="electrique">Électrique</option><option value="batterie">Batterie HV</option><option value="chassis">Châssis / ADAS / Airbag</option><option value="carrosserie">Carrosserie / Électronique</option></select>
+<select id="lvPre" onchange="MD_live()" style="width:auto"><option value="">Toutes précisions</option><option value="engine">Motorisation / puissance</option><option value="model">Modèle</option><option value="brand">Marque</option><option value="generic">Transverse</option></select>
+<select id="lvSrt" onchange="MD_live()" style="width:auto"><option value="pre">Tri : précision</option><option value="sev">Tri : sévérité</option><option value="cost">Tri : coût</option><option value="km">Tri : km</option></select>
+</div>
+<div id="lvCnt" class="sm mut" style="margin-top:8px;font-weight:700"></div>
+<div class="lv" id="live"><div class="al ai">Sélectionnez un véhicule pour afficher les fiches pannes détaillées.</div></div>
+</div>
+
+<!-- ═══ ENTRETIEN ═══ -->
+<div id="mntSec" class="sec">
+<h2>🔧 Plan d'entretien réel — jusqu'à 200 000 km</h2>
+<div id="mntHead" class="al ai">Sélectionnez marque → modèle → motorisation dans l'onglet Diagnostic : le plan constructeur est calculé automatiquement.</div>
+<div id="mntCtl">
+<span class="ti">ENTRETIEN⌁RÉGLAGES</span>
+<span class="g">km/an<input type="range" id="mKmAn" min="5000" max="40000" step="1000" value="15000" oninput="MD_mnt()"><b id="mKmAnV" style="color:var(--vio)">15 000</b></span>
+<span class="g">Usage<select id="mUse" onchange="MD_mnt()"><option value="normal">Normal</option><option value="city">Urbain intensif</option><option value="severe">Sévère / charge</option><option value="highway">Autoroute</option></select></span>
+<span class="g">Mode<select id="mMode" onchange="MD_mnt()"><option value="oem">Préconisation constructeur</option><option value="prev">Préventive atelier</option></select></span>
+<span class="g">Horizon<select id="mHor" onchange="MD_mnt()"><option value="200000">200 000 km</option><option value="150000">150 000 km</option><option value="120000">120 000 km</option><option value="100000">100 000 km</option></select></span>
+<span class="g">Catégorie<select id="mCat" onchange="MD_mnt()"><option value="">Toutes</option></select></span>
+<span class="g">Tri<select id="mSrt" onchange="MD_mnt()"><option value="km">Chronologique</option><option value="cost">Coût décroissant</option><option value="crit">Criticité</option></select></span>
+<span class="g"><input type="checkbox" id="mCost" checked onchange="MD_mnt()">Coûts</span>
+<span class="g"><input type="checkbox" id="mDetail" onchange="MD_mnt()">Détail opérations</span>
+<span class="g"><input type="checkbox" id="mDue" onchange="MD_mnt()">Masquer passé</span>
+<button class="mb" id="mReset" onclick="MD_mntReset()">↺ Reset</button>
+<button class="mb" id="mPdf" onclick="MD_mntPDF()">📄 PDF plan</button>
+<button class="mb" id="mCsv" onclick="MD_mntCSV()">⬇ CSV</button>
+</div>
+<div id="mntSpecs"></div>
+<div id="mntStats"></div>
+<div id="mntTimeline"></div>
+<div class="mntwrap"><table class="tb" id="mntTable"></table></div>
+<div id="mntNotes"></div>
+</div>
+
+<!-- ═══ ANALYSE ═══ -->
+<div id="anaSec" class="sec"><h2>🤖 Analyse des symptômes</h2><div id="anaOut"><div class="al ai">Enregistrez un diagnostic puis lancez l'analyse.</div></div><button class="b b1" onclick="MD_pdfReport()">📄 PDF du rapport</button><button class="b b7" onclick="MD_mntPDF()">📄 PDF plan d'entretien</button></div>
+
+<!-- ═══ TSB ═══ -->
+<div id="tsbSec" class="sec">
+<h2>📋 TSB & rappels ciblés</h2>
+<div class="al ai">Ciblage par marque / modèle / code moteur / plage de puissance / années. Références <b>vérifiées</b> = campagnes publiques connues ; autres = références internes à confirmer par VIN.</div>
+<div class="rw">
+<select id="tsbB" onchange="MD_tsb()" style="width:auto"><option value="">Toutes marques</option></select>
+<input id="tsbQ" placeholder="Rechercher référence, modèle, moteur…" style="flex:1;min-width:190px" oninput="MD_tsb()">
+<select id="tsbT" onchange="MD_tsb()" style="width:auto"><option value="">Tous types</option><option>Rappel</option><option>TSB</option><option>Campagne</option></select>
+<select id="tsbV" onchange="MD_tsb()" style="width:auto"><option value="">Toutes sources</option><option value="1">Vérifiées</option><option value="0">Internes</option></select>
+<button class="b b6" onclick="MD_expTsb()">⬇ CSV</button>
+</div>
+<div id="tsbInfo" class="sm mut" style="margin:9px 0;font-weight:700"></div>
+<div id="tsbList"></div>
+</div>
+
+<!-- ═══ FICHES ═══ -->
+<div id="ficSec" class="sec">
+<h2>📚 Navigateur de fiches</h2>
+<div id="views"></div>
+<div class="rw">
+<input id="fQ" placeholder="Rechercher modèle, moteur, code, panne, DTC…" style="flex:1;min-width:180px" oninput="MD_fSearch()">
+<select id="fB" onchange="MD_fSearch()" style="width:auto"><option value="">Toutes marques</option></select>
+<select id="fS" onchange="MD_fSearch()" style="width:auto"><option value="">Toutes sévérités</option><option>CRITIQUE</option><option>Élevée</option><option>Moyenne</option></select>
+<select id="fF" onchange="MD_fSearch()" style="width:auto"><option value="">Tous carburants</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Hybride rechargeable</option><option>Électrique</option><option>GPL</option></select>
+<select id="fO" onchange="MD_fSearch()" style="width:auto"><option value="id">Tri : ordre</option><option value="sev">Tri : sévérité</option><option value="cost">Tri : coût</option><option value="km">Tri : km</option></select>
+<button class="b b5" onclick="MD_saveView()">💾 Vue</button>
+</div>
+<div id="fInfo" class="sm mut" style="margin:9px 0;font-weight:700"></div>
+<div class="rw"><button class="b b4" id="fPrev" onclick="MD_fPage(-1)">← Précédent</button><button class="b b4" id="fNext" onclick="MD_fPage(1)">Suivant →</button></div>
+<div id="fList"></div>
+</div>
+
+<!-- ═══ HISTORIQUE ═══ -->
+<div id="hisSec" class="sec">
+<h2>🗂️ Historique</h2>
+<div class="rw"><button class="b b3" onclick="MD_hDelSel()">🗑 Supprimer sélection</button><span id="hCnt" class="sm mut" style="font-weight:700"></span></div>
+<div class="al ai">Glissez-déposez pour réordonner. Suppression avec annulation immédiate.</div>
+<div id="hList"></div>
+</div>
+
+<!-- ═══ BASE & AUDITS ═══ -->
+<div id="basSec" class="sec">
+<h2>📊 Base & audits</h2>
+<div id="stats"></div>
+<div class="pn"><h4>🎯 Audit corrélation des puissances</h4>
+<div class="rw"><button class="b b1" onclick="MD_auditCorr()">🔍 Auditer</button><button class="b b2" onclick="MD_autofix()">🛠️ Recorréler</button><button class="b b4" onclick="MD_expCorr()">⬇ CSV</button></div>
+<div id="corrAudit" style="margin-top:11px"></div></div>
+<div class="pn"><h4>🧩 Audit couverture pannes & TSB</h4>
+<div class="rw"><button class="b b6" onclick="MD_auditCov()">🔍 Auditer la couverture</button><button class="b b4" onclick="MD_expCov()">⬇ CSV</button></div>
+<div id="covAudit" style="margin-top:11px"></div></div>
+<div class="pn"><h4>🔧 Audit couverture entretien</h4>
+<div class="rw"><button class="b b7" onclick="MD_auditMnt()">🔍 Auditer les plans</button><button class="b b4" onclick="MD_expMnt()">⬇ CSV</button></div>
+<div id="mntAudit" style="margin-top:11px"></div></div>
+</div>
+
+<!-- ═══ MAJ & AUTO-VÉRIFICATION ═══ -->
+<div id="majSec" class="sec">
+<h2>🔄 Mises à jour, purge & auto-vérification massive</h2>
+<div class="pn"><h4>📅 Cycle de mise à jour</h4><div id="uStat" class="al ai">…</div>
+<div class="rw sm mut"><span>Dernière : <b id="uLast">—</b></span><span>Prochaine : <b id="uNext">—</b></span></div>
+<div class="rw" style="margin-top:8px"><label class="sw"><input type="checkbox" id="uAuto" onchange="MD_setAuto(this.checked)"> MAJ auto 15 jours</label></div>
+<div class="rw"><button class="b b1" onclick="MD_update()">⬆️ MAJ manuelle (+1500 fiches)</button></div></div>
+<div class="pn"><h4>🧬 Intégration par lots</h4><div id="batch"></div>
+<div class="rw"><button class="b b2 adm hide" onclick="MD_allNow()">⏩ Tout intégrer (admin)</button></div></div>
+<div class="pn"><h4>🧹 Purge & journal de lancement APK</h4><div id="purgeInfo"></div>
+<div class="rw adm hide"><button class="b b3" onclick="MD_purgeNow()">🧹 Purger & reconstruire maintenant (admin)</button></div></div>
+<div class="pn"><h4>🩺 Auto-vérification massive</h4>
+<div class="chkhead"><div>Score global</div><div id="chkScore">—</div></div>
+<div id="check" class="al ai">Lancez la vérification.</div>
+<div class="rw"><button class="b b1" id="chkRun" onclick="MD_check()">🔍 Vérifier maintenant</button><button class="b b2" id="chkExp" onclick="MD_checkExp()">⬇ Exporter rapport</button><button class="b b3" id="chkFix" onclick="MD_checkFix()">🛠️ Corriger automatiquement</button><button class="b b4" onclick="MD_maint()">🩺 Vérifier + amplifier</button><button class="b b3" onclick="MD_repair()">🛠️ Réparer la base</button></div>
+<div id="checkDetail" style="margin-top:11px"></div></div>
+<div class="pn adm hide"><h4>📤 Import / Export (admin)</h4>
+<div class="rw"><button class="b b2" onclick="MD_expJson()">Export JSON</button><button class="b b2" onclick="MD_expCsv()">Export motorisations CSV</button></div>
+<div class="rw"><label class="b b1" style="cursor:pointer">Import JSON<input type="file" id="impJ" accept=".json" style="display:none" onchange="MD_impJson(this)"></label>
+<label class="b b1" style="cursor:pointer">Import CSV<input type="file" id="impC" accept=".csv" style="display:none" onchange="MD_impCsv(this)"></label></div>
+<div id="impOut"></div></div>
+</div>
+
+<!-- ═══ SUPERVISION ADMIN ═══ -->
+<div id="admSec" class="sec adm hide">
+<h2>👥 Supervision</h2><div id="admStats"></div>
+<div class="pn"><h4>📡 Diffusion</h4><p id="pubRev" class="mut sm"></p><button class="b b1" onclick="MD_pubPrompt()">📡 Diffuser</button></div>
+<div class="pn"><h4>🧑‍🤝‍🧑 Tiers</h4><div id="tiers"></div></div>
+</div>
+</div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
