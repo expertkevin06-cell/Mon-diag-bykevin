@@ -1,17 +1,19 @@
-/* ═══════════ MON DIAG v19 — méga-base ciblée, autonome ═══════════ */
+/* ═══════════ MON DIAG v20 — saisie PRÉDICTIVE + méga-base ciblée ═══════════ */
 const FBC={apiKey:"AIzaSyCwcLLNZDdqzGsSybo7V0holqKfRoB47ag",authDomain:"diag-kevin.firebaseapp.com",projectId:"diag-kevin",storageBucket:"diag-kevin.appspot.com",messagingSenderId:"7479720363",appId:"1:7479720363:web:05c047578987e9da43baee"};
 let db=null;try{firebase.initializeApp(FBC);db=firebase.firestore();}catch(e){db=null;}
 const OBK=42,AU=[75,78,71,67,68],AP=[97,79,92,67,68,18,25,28,26,26],TP=[111,82,90,79,88,94,18,25];
 const dob=a=>a.map(c=>String.fromCharCode(c^OBK)).join("");
-const K_REG="md_tiers",K_PUB="md_pub",K_REV="md_rev",K_HIS="md_hist",K_BAT="md_batch",K_MEM="base",K_LAST="md_last",K_AUTO="md_auto",K_VIEW="md_views";
-const BATCH=1500,AMPV=19,TARGET=20000,IVL=15*24*3600*1000;
+const K_REG="md_tiers",K_PUB="md_pub",K_REV="md_rev",K_HIS="md_hist",K_BAT="md_batch",K_MEM="base",K_LAST="md_last",K_AUTO="md_auto",K_VIEW="md_views",K_PRED="md_pred";
+const BATCH=1500,AMPV=20,TARGET=20000,IVL=15*24*3600*1000;
 let user=null,adm=false,tier=false,cur=null,editId=null,ANA=null,REG={users:[],log:[]},PUB={rev:0,ts:0,note:""},CH=null,wd=null,bp=null,M=null,PL=null;
 let fP=0,fQ="",fB="",fS="",fF="",fO="id",HS=new Set(),HD=null,FR={},FRN=0,CA=null,VA=null;
+let PRED=true,SEL_F=[],CB={act:-1,items:[]};
 const SW={CRITIQUE:4,"Élevée":3,Moyenne:2,Faible:1};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slg=s=>String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"");
 const nf=n=>Number(n||0).toLocaleString("fr-FR");
 const $=id=>document.getElementById(id);
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function toast(m,ms,lb,fn){const t=$("toast");if(!t)return;t.innerHTML="";t.appendChild(document.createTextNode(m));if(lb&&fn){const b=document.createElement("button");b.textContent=lb;b.onclick=()=>{t.style.display="none";fn();};t.appendChild(b);}t.style.display="flex";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",ms||3200);}
 function dl(n,txt,mime){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:mime||"text/plain"}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
 const csv=r=>r.map(x=>x.map(v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"').join(",")).join("\n");
@@ -229,7 +231,7 @@ const SEED=[
 "drako|Drako|États-Unis|Indépendant|NICHE|GTE:2021:2025:Be","bollinger|Bollinger|États-Unis|Indépendant|NICHE|B1:2023:2026:Se;B2:2023:2026:Pe;B4:2024:2026:Ve"
 ];
 
-/* ═══ POWERBOOK — puissances homologuées par modèle ═══ */
+/* ═══ POWERBOOK ═══ */
 const PBR=[
 "peugeot>208|999/68/95/E/12/19/EB0,1199/82/118/E/12/20/EB2,1199/110/205/E/14/20/EB2ADTD,1199/130/230/E/19/26/EB2ADTX,1499/100/250/D/18/23/DV5RC,1560/75/230/D/15/18/DV6F",
 "peugeot>2008|1199/100/205/E/19/26/EB2ADTS,1199/130/230/E/19/26/EB2ADTX,1499/100/250/D/18/26/DV5RC,1499/130/300/D/18/23/DV5RUC",
@@ -460,7 +462,7 @@ const FLAB=[[/^EB/,"PureTech"],[/^EP6/,"THP"],[/^DV/,"BlueHDi"],[/^DW/,"BlueHDi"
 const famL=c=>{for(const[r,l]of FLAB)if(r.test(c))return l;return "moteur";};
 const engL=(cc,ch,f,c)=>f==="Électrique"?"Électrique "+ch+" ch":(cc/1000).toFixed(1)+" "+famL(c)+" "+ch;
 
-/* ═══ MÉGA-BASE PANNES CIBLÉES ═══ */
+/* ═══ PANNES CIBLÉES ═══ */
 const FRAW=[
 "M01|Courroie humide PureTech — désintégration|CRITIQUE|Très fréquent|40000|120000|peugeot,citroen,ds,opel,vauxhall||EB2|Essence|60|140|2012|2026|Voyant pression huile,Claquement moteur,Perte puissance,Fumée bleue|Courroie désintégrée,Crépine colmatée,Huile non conforme|Kit distribution URGENT,Nettoyage circuit huile,Pompe à huile + crépine,Huile 0W30 C2|800|4000|P0016,P0520,P0522|moteur",
 "M02|Bougies défectueuses TSB Stellantis 21.07.2026|Élevée|Fréquent|0|60000|peugeot,citroen,ds,opel,fiat,alfa_romeo,jeep,abarth,lancia||EB2,GSE,TJet|Essence|60|180|2017|2026|Voyant moteur,Ratés allumage,À-coups,Surconsommation|Écartement électrode incorrect usine|Remplacement GRATUIT 4 bougies TSB,Bougies NGK/Bosch spécifiques|0|200|P0300,P0301,P0302,P0303,P0304|moteur",
@@ -476,7 +478,7 @@ const FRAW=[
 "M12|EAT8 — à-coups à froid et mécatronique|Élevée|Fréquent|40000|160000|peugeot,citroen,ds,opel|308,3008,5008,508,C5 Aircross,DS 4,DS 7,Astra,Grandland|EB2ADTX,EP6FADTX,DV5RUC,DW10FC|Essence,Diesel,Hybride rechargeable|120|230|2017|2026|À-coups à froid,Vibrations,Passages brutaux,Mode dégradé boîte|Huile ATF usée,Mécatronique HS,Logiciel TCM obsolète|Mise à jour TCM,Vidange ATF AW-1,Mécatronique neuve|250|3800|P1735,P0700,P0715|transmission",
 "M13|EAT6 — convertisseur / patinage|Élevée|Moyen|70000|180000|peugeot,citroen,ds,opel|308,3008,508,DS 5|EP6,DV6|Essence,Diesel|110|180|2013|2020|Patinage,À-coups,Surchauffe boîte|Convertisseur usé,Huile dégradée|Vidange EAT6,Remplacement convertisseur|600|2800|P0730,P0741|transmission",
 "M14|Hybride rechargeable 225/300 — onduleur HV|CRITIQUE|Moyen|30000|150000|peugeot,citroen,ds,opel|3008,508,5008,C5 Aircross,DS 4,DS 7,Grandland|EP6FADTXD,EP6PSE|Hybride rechargeable|180|370|2019|2026|Voyant hybride,Perte assistance électrique,Mode thermique seul|Onduleur HV HS,Batterie déséquilibrée,Refroidissement HV|Diagnostic HV,Onduleur neuf,Équilibrage cellules|1500|5000|P0A08,P0A1F|batterie",
-"M15|e-208/e-2008 — chargeur embarqué OBC|Élevée|Moyen|20000|140000|peugeot,citroen,ds,opel|e-208,e-2008,ë-C4,Corsa-e,Mokka-e|EV136,EV156|Électrique|130|160|2019|2026|Charge AC impossible,Charge très lente,Voyant charge|OBC HS,Fusible OBC,Prise Type2 usée|Remplacement OBC,Contrôle prise,Test autre borne|600|2400||electrique",
+"M15|VE Stellantis — chargeur embarqué OBC|Élevée|Moyen|20000|140000|peugeot,citroen,ds,opel|e-208,e-2008,ë-C4,Corsa-e,Mokka-e|EV136,EV156|Électrique|130|160|2019|2026|Charge AC impossible,Charge très lente,Voyant charge|OBC HS,Fusible OBC,Prise Type2 usée|Remplacement OBC,Contrôle prise,Test autre borne|600|2400||electrique",
 "M16|VE Stellantis — batterie 12V auxiliaire HS|Moyenne|Très fréquent|30000|110000|peugeot,citroen,ds,opel|e-208,e-2008,ë-C4,Corsa-e,Mokka-e|EV|Électrique|130|160|2019|2026|Ne démarre pas,Multiples voyants,Électronique instable|Batterie 12V usée 3-5 ans,DC-DC HS|Batterie 12V neuve,Test DC-DC|150|600||electrique",
 "M17|Partner/Rifter — EGR + FAP utilitaire|Élevée|Fréquent|60000|200000|peugeot,citroen|Partner,Rifter,Berlingo|DV5|Diesel|75|135|2008|2026|Perte puissance,Fumée,Voyant antipollution|Usage urbain intensif,EGR/FAP saturés|Nettoyage EGR + FAP,Régénération forcée|300|2000|P0401,P2463|emission",
 "M20|1.2 TCe H5F — consommation huile excessive|CRITIQUE|Très fréquent|30000|120000|renault,dacia,nissan|Clio,Captur,Megane,Kadjar,Duster,Qashqai|H5F|Essence|110|135|2012|2018|Baisse niveau huile rapide,Fumée bleue,Casse moteur|Segments défectueux,Pression huile insuffisante,Carter poreux|Test compression,Remplacement moteur sous campagne,Contrôle niveau fréquent|1500|6000|P0522,P0301|moteur",
@@ -683,7 +685,7 @@ Hybride:{oil:"0W20",services:[[30000,["Vidange","Filtre huile","Contrôle batter
 GPL:{oil:"5W30 C3",services:[[30000,["Vidange","Filtre huile","Contrôle système GPL"],[170,270]],[60000,["Vidange + filtres","Filtre GPL","Bougies"],[330,530]],[120000,["Vidange + filtres","Contrôle réservoir GPL","Liquide frein"],[450,750]],[200000,["Vidange complète","Révision GPL","Distribution"],[900,1600]]]}
 };
 
-/* ═══ PARSEURS & MATCHING ═══ */
+/* ═══ PARSE & MATCHING ═══ */
 const L=s=>s?s.split(",").map(x=>x.trim()).filter(Boolean):[];
 const FC={E:"Essence",D:"Diesel",H:"Hybride",P:"Hybride rechargeable",B:"Électrique",G:"GPL"};
 const CAT=SEED.map(l=>{const p=l.split("|"),md={};(p[5]||"").split(";").forEach(c=>{if(!c)return;const q=c.split(":");md[q[0]]={years:[+q[1],+q[2]],seg:q[3],phase:1};});return{id:p[0],name:p[1],country:p[2],group:p[3],region:p[4],models:md};});
@@ -696,8 +698,8 @@ const TSBS=TRAW.map(l=>{const p=l.split("|");return{id:p[0],ref:p[1],type:p[2],v
 const FMAP={};FAULTS.forEach(f=>FMAP[f.id]=f);const TMAP={};TSBS.forEach(t=>TMAP[t.id]=t);
 function scope(o,b,mn,e){
 if(o.brands.length&&!o.brands.includes(b))return false;
-if(o.models.length){const m=mn.toLowerCase();if(!o.models.some(x=>{const t=x.toLowerCase();return m===t||m.includes(t)||t.includes(m);}))return false;}
-if(o.codes.length){const c=String(e.code||"").toUpperCase();if(!o.codes.some(k=>c.startsWith(k.toUpperCase())))return false;}
+if(o.models.length){const m=nrm(mn);if(!o.models.some(x=>{const t=nrm(x);return m===t||m.includes(t)||t.includes(m);}))return false;}
+if(o.codes.length){const c=String(e.code||"").toUpperCase();if(!o.codes.some(k=>c.startsWith(String(k).toUpperCase())))return false;}
 if(o.fuels.length&&!o.fuels.includes(e.fuel))return false;
 const p=e.power||0;if(o.power[1]>0&&(p<o.power[0]||p>o.power[1]))return false;
 const y=e.years||[2006,2027];if(y[1]<o.years[0]||y[0]>o.years[1])return false;
@@ -724,7 +726,7 @@ mk(1498,130,230,"Essence","GEN15");mk(1598,150,265,"Essence","GEN16");if(yrs[0]<
 
 /* ═══ BASE ═══ */
 function buildBase(){
-const m={version:"md19",ampVersion:0,brands:{},byRegion:{},engines:{},faults:FMAP,faultsByDomain:{},tsb:TSBS,tsbByBrand:{},maintenance:MAINT,stats:{},fichesIntegrated:0};
+const m={version:"md20",ampVersion:0,brands:{},byRegion:{},engines:{},faults:FMAP,faultsByDomain:{},tsb:TSBS,tsbByBrand:{},maintenance:MAINT,stats:{},fichesIntegrated:0};
 CAT.forEach(b=>{m.brands[b.id]={id:b.id,name:b.name,country:b.country,group:b.group,region:b.region,models:{}};(m.byRegion[b.region]=m.byRegion[b.region]||[]).push(b.id);m.engines[b.id]={};
 Object.keys(b.models).forEach(mn=>{const md=b.models[mn];m.brands[b.id].models[mn]={years:md.years,segment:segL(md.seg),seg:md.seg,phase:1};
 const seg=md.seg,el=seg.endsWith("e"),hy=seg.endsWith("h"),ph=seg.endsWith("p");let list=[];const dec=PB[b.id+">"+mn];
@@ -801,8 +803,9 @@ base.fichesIntegrated=s.integrated;base.stats=statsOf(base,s.integrated);await M
 function amplify(m){const rp={relinked:0,retsb:0,recorr:0,dedup:0,clamped:0};if(!m||!m.brands)return{mega:m,report:rp,changed:false};
 Object.keys(m.engines).forEach(bid=>{const br=m.brands[bid];if(!br)return;Object.keys(m.engines[bid]).forEach(mn=>{const md=br.models[mn];if(!md)return;let list=m.engines[bid][mn];
 list.forEach(e=>{if(e.years){const a=Math.max(e.years[0],md.years[0]),b=Math.min(e.years[1],md.years[1]);if(a>b){e.years=md.years.slice();rp.clamped++;}else if(a!==e.years[0]||b!==e.years[1]){e.years=[a,b];rp.clamped++;}}
-const wf=faultsFor(bid,mn,e),cu=e.faults||[];wf.forEach(i=>{if(!cu.includes(i)){cu.push(i);rp.relinked++;}});e.faults=wf;
-const wt=tsbFor(bid,mn,e).map(t=>t.id),ct=e.tsb||[];wt.forEach(i=>{if(!ct.includes(i))rp.retsb++;});e.tsb=wt;
+const wf=faultsFor(bid,mn,e);e.faults=wf;
+const wt=tsbFor(bid,mn,e).map(t=>t.id);wt.forEach(i=>{if(!(e.tsb||[]).includes(i))rp.retsb++;});e.tsb=wt;
+wf.forEach(i=>{if(!(e.faults||[]).includes(i))rp.relinked++;});
 if(!e.declared){const r=hpr(bid,md.seg,e.fuel);if(e.power>r[1]*1.25||e.power<r[0]*.6||!ccOk(e.name,e.displacement,e.fuel))rp.recorr++;}});
 if(rp.recorr){const dec=PB[bid+">"+mn];const el=md.seg.endsWith("e"),hy=md.seg.endsWith("h"),ph=md.seg.endsWith("p");
 const okF=f=>el?f==="Électrique":ph?(f==="Hybride rechargeable"||f==="Hybride"):hy?(f==="Hybride"||f==="Hybride rechargeable"):f!=="Électrique";
@@ -834,7 +837,7 @@ async function MD_askAccess(){const n=prompt("Votre prénom :");if(!n)return;con
 function enter(){$("login").classList.add("hide");$("app").classList.remove("hide");$("uname").textContent=user.name;
 const b=$("ubadge");b.textContent=adm?"Administrateur":"Tiers (lecture seule)";b.style.background=adm?"linear-gradient(118deg,#f59e0b,#ef4444)":"linear-gradient(118deg,#a3e635,#22d3ee)";b.style.color="#04121c";
 document.querySelectorAll(".adm").forEach(el=>el.classList.toggle("hide",!adm));gate();
-if(adm){renderTiers();renderAdm();}if(tier)watch();checkPub();renderCheck();MD_live();renderCorr();renderHist();MD_tsb();}
+if(adm){renderTiers();renderAdm();}if(tier)watch();checkPub();renderCheck();MD_live();renderCorr();renderHist();MD_tsb();initCombos();}
 function MD_logout(){user=null;adm=false;tier=false;if(wd){clearInterval(wd);wd=null;}
 document.querySelectorAll(".adm").forEach(el=>el.classList.add("hide"));$("app").classList.add("hide");$("login").classList.remove("hide");
 $("luser").value="";$("lpass").value="";$("lmsg").innerHTML="";}
@@ -850,7 +853,7 @@ async function MD_grant(id){await regLoad();const u=REG.users.find(x=>x.id===id)
 async function MD_revoke(id){await regLoad();const u=REG.users.find(x=>x.id===id);if(!u)return;u.status="revoked";await regSave();renderTiers();renderAdm();toast("🚫 Révoqué : "+u.name);}
 async function MD_delTier(id){await regLoad();REG.users=REG.users.filter(x=>x.id!==id);await regSave();renderTiers();renderAdm();toast("🗑️ Tiers supprimé");}
 async function MD_pub(note){if(!adm){toast("❌ Réservé admin");return;}PUB.rev=(PUB.rev||0)+1;PUB.ts=Date.now();PUB.note=note||"";await regSave();bc({t:"pub",rev:PUB.rev});renderAdm();toast("📡 Diffusé rév "+PUB.rev,3500);}
-function MD_pubPrompt(){const n=prompt("Note de diffusion :","Méga-base pannes & TSB ciblés");if(n===null)return;MD_pub(n);}
+function MD_pubPrompt(){const n=prompt("Note de diffusion :","Méga-base prédictive");if(n===null)return;MD_pub(n);}
 async function checkPub(){await regLoad();const l=+(localStorage.getItem(K_REV)||0);if((PUB.rev||0)>l){localStorage.setItem(K_REV,String(PUB.rev));await applyBatch("Diffusion admin rév "+PUB.rev);return true;}return false;}
 
 /* ═══ IMPORT / EXPORT (admin) ═══ */
@@ -886,16 +889,16 @@ el.innerHTML='<div class="al '+(x.remaining===0?"as":"ai")+'"><b>🧬 Lots de '+
 async function applyBatch(label){toast("🧬 "+label+" : +"+BATCH+" fiches…");let r=await nextBatch();
 if(!r.mega||!r.mega.stats||!r.mega.stats.brands){await MD_repair();r={mega:M,state:bState(),added:0,done:false};}
 const a=amplify(r.mega);M=a.mega;await MEM.set(K_MEM,M);localStorage.setItem(K_LAST,String(Date.now()));
-fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();await renderCheck();
+fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();MD_predict();await renderCheck();
 toast(r.done?"✅ Méga-base COMPLÈTE : "+nf(M.stats.fiches)+" fiches":"✅ +"+r.added+" fiches — intégré "+nf(M.stats.fichesIntegrated),4000);return r;}
 async function MD_update(){await applyBatch("MAJ manuelle");}
 async function checkAuto(){const i=uInfo();if(i.auto&&i.due){await applyBatch("MAJ auto 15 j");return;}renderUpd();}
 async function MD_allNow(){if(!adm){toast("❌ Réservé admin");return;}toast("⏩ Intégration totale…");const r=await allBatch();const a=amplify(r.mega);M=a.mega;await MEM.set(K_MEM,M);
-localStorage.setItem(K_LAST,String(Date.now()));fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();await renderCheck();toast("✅ Complet : "+nf(M.stats.fiches)+" fiches ciblées",4000);}
+localStorage.setItem(K_LAST,String(Date.now()));fillB();fillStats();fillFB();fillTB();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();MD_predict();await renderCheck();toast("✅ Complet : "+nf(M.stats.fiches)+" fiches ciblées",4000);}
 async function MD_repair(){localStorage.removeItem(K_BAT);await MEM.del(K_MEM);const r=await nextBatch();M.ampVersion=AMPV;await MEM.set(K_MEM,M);
-fillB();fillStats();fillFB();fillTB();renderUpd();MD_live();renderCorr();MD_tsb();await renderCheck();toast("🛠️ Base réparée : "+nf(M.stats.fiches)+" fiches",4000);return M;}
+fillB();fillStats();fillFB();fillTB();renderUpd();MD_live();renderCorr();MD_tsb();MD_predict();await renderCheck();toast("🛠️ Base réparée : "+nf(M.stats.fiches)+" fiches",4000);return M;}
 async function MD_maint(){toast("🩺 Vérification + amplification…");if(!M||!M.stats||!M.stats.brands)await MD_repair();
-const a=amplify(M);M=a.mega;await MEM.set(K_MEM,M);fillB();fillStats();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();
+const a=amplify(M);M=a.mega;await MEM.set(K_MEM,M);fillB();fillStats();renderUpd();renderFiches();MD_live();renderCorr();MD_tsb();MD_predict();
 const sc=await renderCheck();MD_auditCorr();MD_auditCov();toast("🧩 "+a.report.relinked+" pannes recorrelées · "+a.report.retsb+" TSB reciblés",4200);return sc;}
 setInterval(()=>{if(user)checkAuto();},6*3600*1000);
 
@@ -929,6 +932,7 @@ line("VÉHICULE",12,"bold",[245,158,11]);line((d.brandLabel||d.brand)+" "+d.mode
 if(d.correlation)line("Corrélation puissances : "+d.correlation.verdict+" ("+d.correlation.score+"%)",10,"bold",d.correlation.verdict==="INCOHÉRENT"?[200,30,30]:[20,140,90]);
 if(d.vin)line("VIN : "+d.vin,10);line("SYMPTÔMES",12,"bold",[245,158,11]);line(d.symptoms||"—",10);
 if(d.dtcCodes.length){line("DTC",12,"bold",[245,158,11]);line(d.dtcCodes.join(", "),10);}
+if(d.faultIds&&d.faultIds.length)line("PANNES SÉLECTIONNÉES (prédiction confirmée) : "+d.faultIds.join(", "),10,"bold",[20,140,90]);
 line("PANNES CIBLÉES",12,"bold",[245,158,11]);
 a.faults.length?a.faults.forEach(f=>{line("• "+f.name+" ["+f.severity+"]",10,"bold");line("  Causes : "+(f.causes||[]).join(", "),9);line("  Solutions : "+(f.fix||[]).join(", "),9);line("  Coût : "+f.cost[0]+"–"+f.cost[1]+" €",9);}):line("Aucune.",10);
 line("TSB / RAPPELS CIBLÉS",12,"bold",[245,158,11]);a.tsbs.length?a.tsbs.forEach(t=>{line("• "+t.ref+" ["+t.type+(t.verified?" vérifié":" interne")+"] — "+t.issue,10);line("  Action : "+t.action,9);}):line("Aucun.",10);
@@ -956,8 +960,99 @@ line("Modèles : "+(t.models.join(", ")||"tous"),9);line("Codes moteur : "+(t.co
 line("Carburants : "+(t.fuels.join(", ")||"tous"),9);line("Puissance : "+(t.power[1]?t.power.join("–")+" ch":"toutes"),9);line("Années : "+t.years.join("–"),9);
 doc.save("MonDiag_"+t.ref.replace(/[^a-z0-9-]/gi,"_")+".pdf");toast("✅ PDF TSB téléchargé");}
 
-/* ═══ SÉLECTEURS / LIVE ═══ */
+/* ═════════════════════════════════════════════════════════
+   MODE PRÉDICTIF — combos marque / modèle / motorisation / panne
+   ═════════════════════════════════════════════════════════ */
 function curEng(){const es=$("selE"),s=es&&es.selectedOptions[0];return s&&s.dataset.engine?JSON.parse(s.dataset.engine):null;}
+function symText(){return nrm($("sym")?$("sym").value:"");}
+function dtcList(){return ($("dtc")?$("dtc").value:"").split(/[\s,]+/).map(s=>s.trim().toUpperCase()).filter(Boolean);}
+function predScore(f){let s=0;const sy=symText(),dt=dtcList();
+if(sy)(f.symptoms||[]).forEach(x=>{const t=nrm(x).split(" ")[0];if(t&&sy.includes(t))s+=3;});
+if(dt.length)(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=6;});
+const e=curEng();if(e){if((f.fuel||[]).includes(e.fuel))s+=1;const pr=prec(f);s+=pr.w;}
+s+=(SW[f.severity]||0)*.4;return s;}
+function srcBrand(q){if(!M)return[];const out=[];Object.values(M.brands).forEach(b=>{
+const hay=nrm(b.name+" "+b.country+" "+b.group);const n=nrm(q);
+let sc=0;if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=80;
+if(sc)out.push({sc,label:b.name,sub:b.country+" · "+b.group+" · "+Object.keys(b.models).length+" modèles",val:b.id});});
+return out.sort((a,b)=>b.sc-a.sc).slice(0,12);}
+function srcModel(q){if(!M)return[];const bid=$("selB").value,n=nrm(q),out=[];
+const push=(b,mn,md)=>{const hay=nrm(b.name+" "+mn+" "+md.segment);let sc=0;
+if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=85;else if(nrm(mn).startsWith(n))sc=100;
+if(sc)out.push({sc,label:(bid?"":b.name+" ")+mn,sub:b.name+" · "+md.years[0]+"–"+md.years[1]+" · "+md.segment,val:mn,brandId:b.id});};
+if(bid){const b=M.brands[bid];if(b)Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn]));}
+else Object.values(M.brands).forEach(b=>Object.keys(b.models).forEach(mn=>push(b,mn,b.models[mn])));
+return out.sort((a,b)=>b.sc-a.sc).slice(0,12);}
+function srcEngine(q){if(!M)return[];const bid=$("selB").value,mn=$("selM").value,n=nrm(q),out=[];
+if(!bid||!mn)return[{sc:1,label:"Sélectionnez d'abord marque et modèle",sub:"",val:"",dis:true}];
+(M.engines[bid][mn]||[]).forEach(e=>{const hay=nrm(e.name+" "+e.code+" "+e.fuel+" "+e.power+" ch");let sc=0;
+if(!n)sc=1;else if(hay.startsWith(n))sc=120;else if(hay.includes(n))sc=85;
+const pn=String(e.power);if(n&&pn.startsWith(n))sc=Math.max(sc,95);
+if(sc)out.push({sc,label:e.name+" — "+e.power+" ch",sub:e.code+" · "+e.fuel+" · "+e.torque+" Nm · "+e.years[0]+"–"+e.years[1]+(e.declared?" · ✔ homologué":""),val:e.code,obj:e});});
+return out.sort((a,b)=>b.sc-a.sc||(b.obj.power-a.obj.power)).slice(0,12);}
+function srcFault(q){if(!M)return[];const bid=$("selB").value,mn=$("selM").value,e=curEng(),n=nrm(q),out=[];
+FAULTS.forEach(f=>{if(e&&bid&&mn&&!scope(f,bid,mn,e))return;
+const hay=nrm(f.name+" "+f.domain+" "+(f.dtc||[]).join(" ")+" "+(f.symptoms||[]).join(" "));
+let sc=predScore(f);
+if(n){if(hay.startsWith(n))sc+=120;else if(hay.includes(n))sc+=85;else sc=-1;}
+if(sc>0)out.push({sc,label:f.name,sub:"["+f.severity+"] "+f.domain+" · "+f.freq+" · km "+nf(f.km[0])+"–"+nf(f.km[1])+(f.codes.length?" · codes "+f.codes.join("/"):""),val:f.id});});
+return out.sort((a,b)=>b.sc-a.sc).slice(0,12);}
+function renderSugg(listEl,items,onPick,head){
+CB.items=items;CB.act=items.length?-1:CB.act;
+if(!items.length){listEl.classList.remove("on");listEl.innerHTML="";return;}
+listEl.innerHTML=(head?'<div class="hd">'+head+"</div>":"")+items.map((it,i)=>'<div class="it'+(it.dis?" dis":"")+'" data-i="'+i+'"><div class="l">'+esc(it.label)+"</div>"+(it.sub?'<div class="s">'+esc(it.sub)+"</div>":"")+"</div>").join("");
+listEl.classList.add("on");
+listEl.querySelectorAll(".it").forEach(el=>{el.addEventListener("mousedown",ev=>{ev.preventDefault();const it=items[+el.dataset.i];if(it&&!it.dis)onPick(it);});});}
+function closeSugg(){["cBL","cML","cEL","cFL"].forEach(id=>{const e=$(id);if(e)e.classList.remove("on");});}
+function bindCombo(inpId,listId,src,onPick,headFn){
+const inp=$(inpId),list=$(listId);if(!inp||!list)return;
+inp.addEventListener("input",()=>renderSugg(list,src(inp.value),onPick,headFn?headFn(inp.value):"SUGGESTIONS"));
+inp.addEventListener("focus",()=>renderSugg(list,src(inp.value),onPick,headFn?headFn(inp.value):"SUGGESTIONS"));
+inp.addEventListener("blur",()=>setTimeout(closeSugg,160));
+inp.addEventListener("keydown",ev=>{
+const items=CB.items;
+if(ev.key==="ArrowDown"){ev.preventDefault();CB.act=Math.min(items.length-1,CB.act+1);mark(list);}
+else if(ev.key==="ArrowUp"){ev.preventDefault();CB.act=Math.max(0,CB.act-1);mark(list);}
+else if(ev.key==="Enter"){ev.preventDefault();const it=items[CB.act]||items[0];if(it&&!it.dis)onPick(it);}
+else if(ev.key==="Escape"){closeSugg();}});}
+function mark(list){list.querySelectorAll(".it").forEach((el,i)=>el.classList.toggle("act",i===CB.act));}
+function pickBrand(it){$("selB").value=it.val;$("cB").value=it.label;$("cM").value="";$("cE").value="";$("cF").value="";
+$("selM").value="";$("selE").value="";SEL_F=[];renderChips();MD_onB();closeSugg();if(PRED)MD_predict();}
+function pickModel(it){if(it.brandId&&it.brandId!==$("selB").value){const b=M.brands[it.brandId];$("selB").value=it.brandId;$("cB").value=b.name;MD_onB();}
+$("selM").value=it.val;$("cM").value=it.label;$("cE").value="";$("selE").value="";SEL_F=[];renderChips();MD_onM();closeSugg();if(PRED)MD_predict();}
+function pickEngine(it){if(!it.obj)return;
+const es=$("selE");if(!Array.from(es.options).some(o=>o.value===it.val))MD_onM();
+es.value=it.val;$("cE").value=it.label;MD_onE();closeSugg();if(PRED)MD_predict();}
+function pickFault(it){MD_addFault(it.val);$("cF").value="";closeSugg();}
+function initCombos(){
+bindCombo("cB","cBL",srcBrand,pickBrand,q=>q?"MARQUES CORRESPONDANTES":"MARQUES LES PLUS COURANTES");
+bindCombo("cM","cML",srcModel,pickModel,q=>q?"MODÈLES CORRESPONDANTS":"MODÈLES DE LA MARQUE / RECHERCHE GLOBALE");
+bindCombo("cE","cEL",srcEngine,pickEngine,q=>q?"MOTORISATIONS CORRESPONDANTES":"MOTORISATIONS DU MODÈLE (puissances réelles)");
+bindCombo("cF","cFL",srcFault,pickFault,q=>q?"PANNES CORRESPONDANTES":"🔮 PANNES PRÉDITES (symptômes + DTC + motorisation)");
+["sym","dtc"].forEach(id=>{const e=$(id);if(e)e.addEventListener("input",()=>{if(PRED)MD_predict();});});}
+function MD_setPred(v){PRED=!!v;localStorage.setItem(K_PRED,PRED?"1":"0");const p=$("predPanel");if(p)p.classList.toggle("hide",!PRED);if(PRED)MD_predict();else if(p)p.classList.add("hide");toast(PRED?"🔮 Mode prédictif activé":"Mode prédictif désactivé");}
+function MD_predict(){const p=$("predPanel"),l=$("predList");if(!p||!l)return;
+if(!PRED){p.classList.add("hide");return;}
+const e=curEng(),bid=$("selB").value,mn=$("selM").value;
+if(!bid||!mn||!e){p.classList.add("hide");return;}
+p.classList.remove("hide");
+const scored=FAULTS.filter(f=>scope(f,bid,mn,e)).map(f=>({f,s:predScore(f)})).sort((a,b)=>b.s-a.s).slice(0,6);
+if(!scored.length){l.innerHTML='<div class="al ai">Aucune panne ciblée pour cette motorisation.</div>';return;}
+l.innerHTML=scored.map(x=>{const f=x.f,k="p"+f.id;FR[k]=f;
+return '<div class="pred"><div class="t"><b>'+esc(f.name)+' <span class="sv '+esc(f.severity)+'">'+esc(f.severity)+"</span></b><span>"+esc(f.freq)+" · score prédiction "+Math.round(x.s)+" · "+esc(prec(f).label)+"</span></div>"+
+'<div class="rw"><button class="b b5" style="padding:5px 10px" onclick="MD_addFault(\''+f.id+'\')">＋ Ajouter</button><button class="b b4" style="padding:5px 10px" onclick="MD_openReg(\''+k+'\')">🔍</button></div></div>';}).join("");}
+function MD_addFault(id){if(SEL_F.includes(id)){toast("⚠️ Panne déjà sélectionnée");return;}SEL_F.push(id);renderChips();MD_live();toast("＋ Panne ajoutée : "+FMAP[id].name);}
+function MD_rmFault(id){SEL_F=SEL_F.filter(x=>x!==id);renderChips();MD_live();}
+function renderChips(){const el=$("faultChips");if(!el)return;
+el.innerHTML=SEL_F.length?SEL_F.map(id=>'<span class="chipf">'+esc(FMAP[id].name)+'<button onclick="MD_rmFault(\''+id+'\')">✕</button></span>').join(""):'<span class="mut sm">Aucune panne sélectionnée — le mode prédictif propose les plus probables.</span>';}
+function MD_autoFill(){if(!M){toast("❌ Base non chargée");return;}
+const b=srcBrand($("cB").value)[0]||srcBrand("")[0];if(!b){toast("❌ Aucune marque");return;}pickBrand(b);
+const mo=srcModel("")[0];if(mo)pickModel(mo);
+const en=srcEngine("")[0];if(en&&!en.dis)pickEngine(en);
+const fa=srcFault("")[0];if(fa)MD_addFault(fa.val);
+toast("⚡ Remplissage prédictif terminé",3500);}
+
+/* ═══ SÉLECTEURS / LIVE ═══ */
 function MD_onB(){const bid=$("selB").value,ms=$("selM"),es=$("selE");ms.innerHTML='<option value="">—</option>';es.innerHTML='<option value="">—</option>';
 if(bid){const md=M.brands[bid].models;Object.keys(md).forEach(mn=>{const m=md[mn],o=document.createElement("option");o.value=mn;o.textContent=mn+" ("+m.years[0]+"-"+m.years[1]+") "+m.segment;ms.appendChild(o);});}
 MD_live();renderCorr();}
@@ -990,18 +1085,20 @@ function MD_live(){const wrap=$("live"),cnt=$("lvCnt");if(!wrap)return;
 const bid=$("selB").value,mn=$("selM").value,e=curEng();
 if(!bid||!mn||!e){wrap.innerHTML='<div class="al ai">Sélectionnez marque → modèle → motorisation.</div>';if(cnt)cnt.textContent="";return;}
 const dom=$("lvDom").value,pre=$("lvPre").value,srt=$("lvSrt").value;
-let list=faultsFor(bid,mn,e).map(i=>FMAP[i]).filter(Boolean).map(f=>({f,pr:prec(f)}));
+let list=[];
+SEL_F.forEach(id=>{const f=FMAP[id];if(f)list.push({f,pr:prec(f),sel:true});});
+faultsFor(bid,mn,e).forEach(id=>{if(SEL_F.includes(id))return;const f=FMAP[id];if(f)list.push({f,pr:prec(f),sel:false});});
 if(dom)list=list.filter(x=>x.f.domain===dom);
 if(pre)list=list.filter(x=>x.pr.level===pre);
-list.sort((a,b)=>srt==="cost"?b.f.cost[1]-a.f.cost[1]:srt==="km"?a.f.km[0]-b.f.km[0]:srt==="sev"?(SW[b.f.severity]||0)-(SW[a.f.severity]||0):(b.pr.w-a.pr.w)||(SW[b.f.severity]||0)-(SW[a.f.severity]||0));
+list.sort((a,b)=>(b.sel?1:0)-(a.sel?1:0)||(srt==="cost"?b.f.cost[1]-a.f.cost[1]:srt==="km"?a.f.km[0]-b.f.km[0]:srt==="sev"?(SW[b.f.severity]||0)-(SW[a.f.severity]||0):(b.pr.w-a.pr.w)||(SW[b.f.severity]||0)-(SW[a.f.severity]||0)));
 const nE=list.filter(x=>x.pr.level==="engine").length,nM=list.filter(x=>x.pr.level==="model").length,nB=list.filter(x=>x.pr.level==="brand").length,nG=list.filter(x=>x.pr.level==="generic").length;
-if(cnt)cnt.innerHTML=list.length+" panne(s) · <span class='tg e'>"+nE+" motorisation</span><span class='tg m'>"+nM+" modèle</span><span class='tg p'>"+nB+" marque</span><span class='tg g'>"+nG+" transverse</span>";
+if(cnt)cnt.innerHTML=list.length+" panne(s) · <span class='tg e'>"+nE+" motorisation</span><span class='tg m'>"+nM+" modèle</span><span class='tg p'>"+nB+" marque</span><span class='tg g'>"+nG+" transverse</span>"+(SEL_F.length?" · <span class='tg v'>"+SEL_F.length+" sélectionnée(s)</span>":"");
 wrap.innerHTML=list.length?list.map(x=>fCard(mkFiche(bid,mn,e,x.f,e.years,null),true)).join(""):'<div class="al aw">Aucune panne pour ce filtre.</div>';}
 
 /* ═══ CORRÉLATION ═══ */
 function renderCorr(){const el=$("corr");if(!el)return;
 const bid=$("selB").value,mn=$("selM").value,e=curEng();
-if(!bid||!mn||!e){el.className="";el.innerHTML='<div class="al ai">Sélectionnez marque → modèle → motorisation : corrélation des puissances et ciblage automatique des pannes / TSB.</div>';return;}
+if(!bid||!mn||!e){el.className="";el.innerHTML='<div class="al ai">Sélectionnez (ou laissez la prédiction remplir) marque → modèle → motorisation.</div>';return;}
 const v=verify(bid,mn,e),b=M.brands[bid];
 el.className=v.verdict==="INCOHÉRENT"?"bd":v.declared?"ok":"wn";
 const col=v.verdict==="INCOHÉRENT"?"var(--bad)":v.declared?"var(--ok)":"var(--warn)";
@@ -1028,8 +1125,8 @@ if(dec)dec.forEach(d=>{const a=Math.max(md.years[0],d.years[0]),b=Math.min(md.ye
 const en=Object.assign({},d,{years:[a,b],declared:true});en.faults=faultsFor(bid,mn,en);en.tsb=tsbFor(bid,mn,en).map(t=>t.id);list.push(en);});
 if(!list.length)list=genEng(bid,md.seg,md.years).map(e=>{e.faults=faultsFor(bid,mn,e);e.tsb=tsbFor(bid,mn,e).map(t=>t.id);return e;});
 M.engines[bid][mn]=list;PL=buildPlan(M);M.stats=statsOf(M,M.fichesIntegrated||0);await MEM.set(K_MEM,M);
-MD_onM();const es=$("selE");if(es.options.length>1){es.selectedIndex=1;MD_onE();}
-renderFiches();toast("🛠️ Motorisations recorrelées : "+list.length,4000);}
+MD_onM();const es=$("selE");if(es.options.length>1){es.selectedIndex=1;MD_onE();$("cE").value=es.selectedOptions[0].textContent.split(" — ")[0];}
+renderFiches();MD_predict();toast("🛠️ Motorisations recorrelées : "+list.length,4000);}
 
 /* ═══ AUDITS ═══ */
 function auditCorr(){const rows=[];let cf=0,pl=0,bd=0,t=0;
@@ -1046,7 +1143,7 @@ if(el)el.innerHTML=h;toast(a.bad===0?"✅ Corrélation conforme":"⚠️ "+a.bad
 async function MD_autofix(){if(!M){toast("❌ Base non chargée");return;}toast("🛠️ Re-corrélation…");
 const keep=M.fichesIntegrated||0;M=buildBase();PL=buildPlan(M);M.fichesIntegrated=Math.min(keep,PL.total);
 const a=amplify(M);M=a.mega;M.stats=statsOf(M,M.fichesIntegrated);await MEM.set(K_MEM,M);
-fillB();fillStats();fillFB();fillTB();renderFiches();MD_live();renderCorr();MD_tsb();MD_auditCorr();MD_auditCov();toast("✅ Puissances recorrelées : "+nf(M.stats.engines)+" motorisations",4200);}
+fillB();fillStats();fillFB();fillTB();renderFiches();MD_live();renderCorr();MD_tsb();MD_predict();MD_auditCorr();MD_auditCov();toast("✅ Puissances recorrelées : "+nf(M.stats.engines)+" motorisations",4200);}
 function MD_expCorr(){if(!CA)auditCorr();const rows=[["marque","modele","motorisation","code","carburant","ch","Nm","cm3","annees","statut","score","verdict","controles_echoues"]];
 CA.rows.forEach(r=>rows.push([r.brand,r.model,r.engine,r.code,r.fuel,r.power,r.torque,r.cc,r.years,r.statut,r.score,r.verdict,r.fails]));
 dl("mondiag_correlation.csv",csv(rows),"text/csv");toast("✅ Rapport corrélation exporté");}
@@ -1074,11 +1171,11 @@ VA.rows.forEach(r=>rows.push([r.brand,r.model,r.engine,r.code,r.fuel,r.power,r.f
 dl("mondiag_couverture.csv",csv(rows),"text/csv");toast("✅ Rapport couverture exporté");}
 
 /* ═══ REMPLISSAGE ═══ */
-function fillB(){const sel=$("selB");if(!sel||!M)return;const pb=sel.value,pm=$("selM").value,pe=$("selE").value;
+function fillB(){const sel=$("selB");if(!sel||!M)return;const pb=sel.value;
 sel.innerHTML='<option value="">—</option>';
 Object.keys(M.byRegion).sort().forEach(r=>{const g=document.createElement("optgroup");g.label="Région "+r;
 M.byRegion[r].forEach(bid=>{const b=M.brands[bid];if(!b)return;const o=document.createElement("option");o.value=bid;o.textContent=b.name+" ("+b.country+")";g.appendChild(o);});sel.appendChild(g);});
-if(pb&&M.brands[pb]){sel.value=pb;MD_onB();const ms=$("selM");if(pm&&ms.querySelector('option[value="'+CSS.escape(pm)+'"]')){ms.value=pm;MD_onM();const es=$("selE");if(pe&&es.querySelector('option[value="'+CSS.escape(pe)+'"]')){es.value=pe;MD_onE();}}}}
+if(pb&&M.brands[pb]){sel.value=pb;const bn=M.brands[pb].name;if($("cB")&&!$("cB").value)$("cB").value=bn;}}
 function fillFB(){const sel=$("fB");if(!sel||!M)return;const c=sel.value;sel.innerHTML='<option value="">Toutes marques</option>';
 Object.values(M.brands).sort((a,b)=>a.name.localeCompare(b.name)).forEach(b=>{const o=document.createElement("option");o.value=b.id;o.textContent=b.name;sel.appendChild(o);});if(c&&M.brands[c])sel.value=c;}
 function fillTB(){const sel=$("tsbB");if(!sel||!M)return;const c=sel.value;sel.innerHTML='<option value="">Toutes marques</option>';
@@ -1090,13 +1187,16 @@ const p1=$("pBrand"),p2=$("pFault"),p3=$("pTsb"),p4=$("pFiche");
 if(p1)p1.textContent=s.brands+" marques";if(p2)p2.textContent=nf(s.faults)+" pannes ciblées";if(p3)p3.textContent=nf(s.tsb)+" TSB & rappels";if(p4)p4.textContent=nf(s.fichesIntegrated)+" / "+nf(s.fiches)+" fiches";}
 
 /* ═══ DIAGNOSTIC ═══ */
-function MD_new(){editId=null;cur=null;ANA=null;$("selB").value="";MD_onB();$("vin").value="";$("sym").value="";$("dtc").value="";$("anaOut").innerHTML='<div class="al ai">Enregistrez un diagnostic puis lancez l\'analyse.</div>';MD_live();renderCorr();toast("＋ Nouveau diagnostic");}
+function MD_new(){editId=null;cur=null;ANA=null;SEL_F=[];renderChips();
+$("selB").value="";$("selM").value="";$("selE").value="";$("cB").value="";$("cM").value="";$("cE").value="";$("cF").value="";
+MD_onB();$("vin").value="";$("sym").value="";$("dtc").value="";$("anaOut").innerHTML='<div class="al ai">Enregistrez un diagnostic puis lancez l\'analyse.</div>';
+$("predPanel").classList.add("hide");MD_live();renderCorr();toast("＋ Nouveau diagnostic");}
 function MD_save(){const e=curEng(),bid=$("selB").value,mn=$("selM").value,b=bid?M.brands[bid]:null;
 const co=bid&&mn&&e?verify(bid,mn,e):null;
 const d={id:editId||Date.now(),date:new Date().toISOString(),user:user?user.name:"—",brand:bid,brandLabel:b?b.name:bid,model:mn,
-engineCode:e?e.code:"",engineLabel:e?e.name:"",engineJSON:e?JSON.stringify(e):"",
+engineCode:e?e.code:"",engineLabel:e?e.name:"",engineJSON:e?JSON.stringify(e):"",faultIds:SEL_F.slice(),
 correlation:co?{verdict:co.verdict,score:co.score,faults:co.faultCount,tsb:co.tsbCount}:null,
-vin:$("vin").value.trim().toUpperCase(),symptoms:$("sym").value.trim(),dtcCodes:$("dtc").value.split("\n").map(s=>s.trim().toUpperCase()).filter(Boolean)};
+vin:$("vin").value.trim().toUpperCase(),symptoms:$("sym").value.trim(),dtcCodes:dtcList()};
 if(!d.brand||!d.symptoms){toast("⚠️ Marque + symptômes requis");return;}
 if(co&&co.verdict==="INCOHÉRENT")toast("⚠️ Corrélation incohérente — corrigez la motorisation",5000,"Corriger",()=>MD_fix());
 const l=hLoad(),ix=l.findIndex(x=>x.id===d.id);if(ix>=0)l[ix]=d;else l.push(d);if(l.length>150)l.splice(0,l.length-150);
@@ -1104,13 +1204,17 @@ hSave(l);cur=d;editId=null;renderHist();toast(ix>=0?"✅ Diagnostic mis à jour"
 function MD_analyze(){if(!cur){const l=hLoad();if(l.length)cur=l[l.length-1];}
 if(!cur){toast("⚠️ Enregistrez d'abord un diagnostic");return;}
 const d=cur,e=d.engineJSON?JSON.parse(d.engineJSON):null;
-const fs=e?faultsFor(d.brand,d.model,e).map(i=>FMAP[i]).filter(Boolean):[];
-const ts=e?tsbFor(d.brand,d.model,e):[],plan=e?MAINT[e.fuel]:null,sym=(d.symptoms||"").toLowerCase();
-const scored=fs.map(f=>{let s=0;(f.symptoms||[]).forEach(x=>{if(sym.includes(String(x).toLowerCase().split(" ")[0]))s+=2;});
-(f.dtc||[]).forEach(c=>{if(d.dtcCodes.includes(c))s+=4;});const pr=prec(f);s+=pr.w;return Object.assign({},f,{score:s,pr});})
-.sort((a,b)=>(b.score-a.score)||((SW[b.severity]||0)-(SW[a.severity]||0)));
+const forced=(d.faultIds||[]).map(i=>FMAP[i]).filter(Boolean);
+const scoped=e?faultsFor(d.brand,d.model,e).map(i=>FMAP[i]).filter(Boolean):[];
+const all=[...forced,...scoped.filter(f=>!forced.some(x=>x.id===f.id))];
+const sy=nrm(d.symptoms),dt=d.dtcCodes||[];
+const scored=all.map(f=>{let s=forced.some(x=>x.id===f.id)?8:0;
+(f.symptoms||[]).forEach(x=>{if(sy.includes(nrm(x).split(" ")[0]))s+=2;});
+(f.dtc||[]).forEach(c=>{if(dt.includes(c))s+=4;});s+=prec(f).w;return Object.assign({},f,{score:s,forced:forced.some(x=>x.id===f.id)});})
+.sort((a,b)=>(b.forced?1:0)-(a.forced?1:0)||(b.score-a.score)||((SW[b.severity]||0)-(SW[a.severity]||0)));
+const ts=e?tsbFor(d.brand,d.model,e):[],plan=e?MAINT[e.fuel]:null;
 const co=d.brand&&d.model&&e?verify(d.brand,d.model,e):null;
-const concl="Analyse "+(d.brandLabel||d.brand)+" "+d.model+" : "+(scored.length?scored.length+" panne(s) ciblée(s), dont "+scored.filter(f=>f.pr.level==="engine").length+" au niveau motorisation/puissance. ":"aucune panne ciblée. ")+
+const concl="Analyse "+(d.brandLabel||d.brand)+" "+d.model+" : "+(scored.length?scored.length+" panne(s) ciblée(s), dont "+scored.filter(f=>f.forced).length+" confirmée(s) par sélection/prédiction et "+scored.filter(f=>prec(f).level==="engine").length+" au niveau motorisation/puissance. ":"aucune panne ciblée. ")+
 (ts.length?ts.length+" TSB/rappel(s) applicable(s), dont "+ts.filter(t=>t.verified).length+" référence(s) publique(s). ":"")+(co?"Corrélation : "+co.verdict+" ("+co.score+"%). ":"")+"Expertise professionnelle recommandée.";
 ANA={faults:scored,tsbs:ts,plan,conclusion:concl};
 let h='<div class="al ai"><b>Véhicule :</b> '+esc(d.brandLabel||d.brand)+" "+esc(d.model)+" — "+esc(d.engineLabel||"—")+"</div>";
@@ -1130,14 +1234,17 @@ el.innerHTML=l.map(d=>'<div class="hr" draggable="true" ondragstart="MD_hDS(even
 '<input type="checkbox" '+(HS.has(d.id)?"checked":"")+' onchange="MD_hTog('+d.id+',this.checked)">'+
 '<div class="gr"><b style="color:var(--sand)">'+esc(d.brandLabel||d.brand)+" "+esc(d.model||"")+'</b> <span class="mut">'+esc(d.engineLabel||"")+"</span>"+
 (d.correlation?' <span class="tg '+(d.correlation.verdict==="INCOHÉRENT"?"g":"v")+'">🎯 '+d.correlation.score+"%</span>":"")+
+((d.faultIds&&d.faultIds.length)?' <span class="tg e">＋'+d.faultIds.length+" panne(s)</span>":"")+
 '<br><span class="mut sm">'+new Date(d.date).toLocaleString("fr-FR")+" · "+esc((d.symptoms||"").slice(0,80))+"</span></div>"+
 '<div><button class="b b5" style="padding:6px 12px" onclick="MD_hEdit('+d.id+')">✏️</button><button class="b b3" style="padding:6px 12px" onclick="MD_hDel('+d.id+')">🗑</button></div></div>').join("");}
 function MD_hTog(id,on){on?HS.add(id):HS.delete(id);}
 function MD_hEdit(id){const d=hLoad().find(x=>x.id===id);if(!d)return;editId=id;cur=d;
 $("selB").value=d.brand||"";MD_onB();$("selM").value=d.model||"";MD_onM();
 const es=$("selE");if(d.engineCode&&es.querySelector('option[value="'+CSS.escape(d.engineCode)+'"]'))es.value=d.engineCode;
+$("cB").value=d.brandLabel||"";$("cM").value=d.model||"";$("cE").value=d.engineLabel||"";
+SEL_F=(d.faultIds||[]).slice();renderChips();
 $("vin").value=d.vin||"";$("sym").value=d.symptoms||"";$("dtc").value=(d.dtcCodes||[]).join("\n");
-MD_onE();MD_sec("diag");toast("✏️ Édition — enregistrez pour valider");}
+MD_onE();MD_predict();MD_sec("diag");toast("✏️ Édition — enregistrez pour valider");}
 function MD_hDel(id){const l=hLoad(),ix=l.findIndex(x=>x.id===id);if(ix<0)return;const rm=l.splice(ix,1)[0];hSave(l);HS.delete(id);renderHist();
 toast("🗑 Diagnostic supprimé",5200,"Annuler",()=>{const ll=hLoad();ll.splice(Math.min(ix,ll.length),0,rm);hSave(ll);renderHist();toast("↩️ Restauré");});}
 function MD_hDelSel(){if(!HS.size){toast("⚠️ Aucune sélection");return;}const l=hLoad(),rm=[];
@@ -1165,9 +1272,9 @@ function MD_fSearch(){fQ=($("fQ").value||"").toLowerCase();fB=$("fB").value;fS=$
 function MD_fPage(d){fP=Math.max(0,fP+d);renderFiches();}
 function collect(){const lim=M.fichesIntegrated||0,out=[];
 for(const en of PL.engines){if(fB&&en.b!==fB)continue;if(fF&&en.e.fuel!==fF)continue;
-const bn=(M.brands[en.b]||{}).name||en.b,hay=(bn+" "+en.m+" "+en.e.name+" "+en.e.code).toLowerCase();
-let ok=!fQ||hay.indexOf(fQ)>=0;
-if(!ok)for(const fid of en.faults){const f=FMAP[fid];if(f&&(f.name.toLowerCase().indexOf(fQ)>=0||(f.dtc||[]).join(" ").toLowerCase().indexOf(fQ)>=0)){ok=true;break;}}
+const bn=(M.brands[en.b]||{}).name||en.b,hay=nrm(bn+" "+en.m+" "+en.e.name+" "+en.e.code);
+let ok=!fQ||hay.includes(fQ);
+if(!ok)for(const fid of en.faults){const f=FMAP[fid];if(f&&(nrm(f.name).includes(fQ)||(f.dtc||[]).join(" ").toLowerCase().includes(fQ))){ok=true;break;}}
 if(!ok)continue;
 for(let k=0;k<en.count;k++){const i=en.off+k;if(i>=lim)break;const f=FMAP[en.faults[Math.floor(k/en.bands.length)]];if(!f)continue;
 if(fS&&f.severity!==fS)continue;out.push({i,sev:SW[f.severity]||0,cost:f.cost[1],km:f.km[0]});}}
@@ -1187,12 +1294,12 @@ const p=$("fPrev"),n=$("fNext");if(p)p.disabled=fP===0;if(n)n.disabled=res.lengt
 
 /* ═══ TSB VIEW ═══ */
 function MD_tsb(){const el=$("tsbList"),info=$("tsbInfo");if(!el)return;
-const bid=$("tsbB").value,q=($("tsbQ").value||"").toLowerCase(),ty=$("tsbT").value,vf=$("tsbV").value;
+const bid=$("tsbB").value,q=nrm($("tsbQ").value),ty=$("tsbT").value,vf=$("tsbV").value;
 let list=TSBS.slice();
 if(bid)list=list.filter(t=>!t.brands.length||t.brands.includes(bid));
 if(ty)list=list.filter(t=>t.type===ty);
 if(vf!=="")list=list.filter(t=>t.verified===(vf==="1"));
-if(q)list=list.filter(t=>(t.ref+" "+t.issue+" "+t.action+" "+t.models.join(" ")+" "+t.codes.join(" ")+" "+t.brands.join(" ")).toLowerCase().includes(q));
+if(q)list=list.filter(t=>nrm(t.ref+" "+t.issue+" "+t.action+" "+t.models.join(" ")+" "+t.codes.join(" ")+" "+t.brands.join(" ")).includes(q));
 list.sort((a,b)=>(SW[b.severity]||0)-(SW[a.severity]||0)||b.date.localeCompare(a.date));
 if(info)info.innerHTML=list.length+" TSB/rappel(s) · <span class='tg v'>"+list.filter(t=>t.verified).length+" vérifiés</span><span class='tg g'>"+list.filter(t=>!t.verified).length+" internes à confirmer</span>";
 el.innerHTML=list.length?list.map(t=>{const k="t"+t.id;FR[k]=t;
@@ -1213,18 +1320,19 @@ if(n==="bas"){fillStats();if(!CA)MD_auditCorr();if(!VA)MD_auditCov();}
 if(n==="fic"){renderViews();renderFiches();}
 if(n==="his")renderHist();
 if(n==="tsb")MD_tsb();
-if(n==="diag"){MD_live();renderCorr();}
+if(n==="diag"){MD_live();renderCorr();MD_predict();}
 window.scrollTo({top:0,behavior:"smooth"});}
 
 /* ═══ AUTO-VÉRIFICATION ═══ */
 async function renderCheck(){
 const ck=[],add=(n,ok,i,l)=>ck.push({name:n,ok:!!ok,info:i||"",level:l||"error"});
-const IDS=["login","app","luser","lpass","lmsg","selB","selM","selE","corr","vin","sym","dtc","lvDom","lvPre","lvSrt","lvCnt","live","anaOut","tsbB","tsbQ","tsbT","tsbV","tsbInfo","tsbList","views","fQ","fB","fS","fF","fO","fInfo","fPrev","fNext","fList","hCnt","hList","stats","corrAudit","covAudit","uStat","uLast","uNext","uAuto","batch","check","impJ","impC","impOut","admStats","pubRev","tiers","ecm","dock","dw","dwb","dws","toast"];
+const IDS=["login","app","luser","lpass","lmsg","cB","cBL","cM","cML","cE","cEL","cF","cFL","selB","selM","selE","predOn","autoFillBtn","faultChips","predPanel","predList","corr","vin","sym","dtc","lvDom","lvPre","lvSrt","lvCnt","live","anaOut","tsbB","tsbQ","tsbT","tsbV","tsbInfo","tsbList","views","fQ","fB","fS","fF","fO","fInfo","fPrev","fNext","fList","hCnt","hList","stats","corrAudit","covAudit","uStat","uLast","uNext","uAuto","batch","check","impJ","impC","impOut","admStats","pubRev","tiers","ecm","dock","dw","dwb","dws","toast"];
 const md=IDS.filter(i=>!$(i));add("DOM ("+(IDS.length-md.length)+"/"+IDS.length+")",md.length===0,md.join(", ")||"tous présents");
-const FNS=["MD_login","MD_askAccess","MD_logout","MD_sec","MD_save","MD_analyze","MD_new","MD_pdfReport","MD_pdfCorr","MD_fichePDF","MD_tsbPDF","MD_expJson","MD_expCsv","MD_impJson","MD_expTsb","MD_expCorr","MD_expCov","MD_update","MD_setAuto","MD_allNow","MD_maint","MD_repair","MD_pub","MD_pubPrompt","MD_grant","MD_revoke","MD_delTier","MD_ficheAt","MD_fSearch","MD_fPage","MD_live","MD_fix","MD_auditCorr","MD_autofix","MD_auditCov","MD_tsb","MD_hEdit","MD_hDel","MD_hDelSel","MD_saveView","MD_applyView","MD_delView","MD_onB","MD_onM","MD_onE","MD_closeDrawer","MD_openReg","MD_pdfReg"];
+const FNS=["MD_login","MD_askAccess","MD_logout","MD_sec","MD_save","MD_analyze","MD_new","MD_pdfReport","MD_pdfCorr","MD_fichePDF","MD_tsbPDF","MD_expJson","MD_expCsv","MD_impJson","MD_expTsb","MD_expCorr","MD_expCov","MD_update","MD_setAuto","MD_allNow","MD_maint","MD_repair","MD_pub","MD_pubPrompt","MD_grant","MD_revoke","MD_delTier","MD_ficheAt","MD_fSearch","MD_fPage","MD_live","MD_fix","MD_auditCorr","MD_autofix","MD_auditCov","MD_tsb","MD_hEdit","MD_hDel","MD_hDelSel","MD_saveView","MD_applyView","MD_delView","MD_onB","MD_onM","MD_onE","MD_closeDrawer","MD_openReg","MD_pdfReg","MD_setPred","MD_predict","MD_autoFill","MD_addFault","MD_rmFault"];
 const mf=FNS.filter(f=>typeof window[f]!=="function");add("Fonctions ("+(FNS.length-mf.length)+"/"+FNS.length+")",mf.length===0,mf.join(", ")||"toutes présentes");
 add("Identifiants masqués intègres",dob(AU).length===5&&dob(AP).length===10&&dob(TP).length===8,"déchiffrement valide");
 add("Login sans masquage",$("luser").type==="text"&&$("lpass").type==="text","saisie visible");
+add("Combos prédictives actives",!!$("cB")&&!!$("cM")&&!!$("cE")&&!!$("cF"),"marque/modèle/motorisation/panne");
 add("Base chargée",!!M,M?"source : "+(window.MD_SRC||"runtime"):"ABSENTE");
 const bi=bInfo();
 if(M&&PL){const nb=Object.keys(M.brands).length;let nm=0,ne=0,hom=0;
@@ -1274,18 +1382,20 @@ else{const r=await nextBatch();m=r.mega;src="lot initial";localStorage.setItem(K
 if(!m||!m.brands||!Object.keys(m.brands).length){await MD_repair();src="réparation";}
 const a=ampNeed(M);if(a.changed){M=a.mega;await MEM.set(K_MEM,M);}
 window.MD_SRC=src;auditCorr();auditCov();return M;})();return bp;}
-window.MD_ficheAt=ficheAt;
 
 addEventListener("DOMContentLoaded",async()=>{
 ECM.init();regLocal();gate();
+PRED=localStorage.getItem(K_PRED)!=="0";const po=$("predOn");if(po)po.checked=PRED;
 try{if(window.BroadcastChannel){CH=new BroadcastChannel("mondiag");CH.onmessage=ev=>{const m=ev.data||{};
 if(m.t==="reg"&&adm)regLoad().then(()=>{renderTiers();renderAdm();});if(m.t==="pub")checkPub();};}}catch(e){}
 addEventListener("storage",ev=>{if(ev.key===K_REG&&adm)regLoad().then(()=>{renderTiers();renderAdm();});
 if(ev.key===K_PUB)checkPub();if(ev.key===K_HIS)renderHist();if(ev.key===K_VIEW)renderViews();});
 ["luser","lpass"].forEach(id=>{const el=$(id);if(el)el.addEventListener("keydown",e=>{if(e.key==="Enter")MD_login();});});
-await boot();fillB();fillStats();fillFB();fillTB();renderViews();
+document.addEventListener("click",ev=>{if(!ev.target.closest(".cbox"))closeSugg();});
+await boot();fillB();fillStats();fillFB();fillTB();renderViews();renderChips();initCombos();
 const l=hLoad();if(l.length)cur=l[l.length-1];
-renderUpd();renderFiches();renderHist();MD_live();renderCorr();MD_tsb();await renderCheck();
+renderUpd();renderFiches();renderHist();MD_live();renderCorr();MD_tsb();MD_predict();await renderCheck();
 checkAuto();await checkPub();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 });
+window.MD_ficheAt=ficheAt;
