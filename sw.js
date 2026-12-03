@@ -1,4 +1,4 @@
-const CACHE = "mondiag-v19";
+const CACHE = "mondiag-v20";
 const ASSETS = ["./", "./index.html", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", e => {
