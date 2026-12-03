@@ -1,7 +1,7 @@
 {
-  "name": "Mon Diag — Console ECM",
+  "name": "Mon Diag — Console ECM prédictive",
   "short_name": "Mon Diag",
-  "description": "Diagnostic automobile : 180 marques, motorisations et puissances réelles homologuées, pannes ciblées par marque/modèle/motorisation/puissance, TSB et rappels, plans d'entretien jusqu'à 200 000 km, corrélation et auto-vérification.",
+  "description": "Diagnostic automobile prédictif : 180 marques, motorisations et puissances réelles homologuées, pannes ciblées par marque/modèle/motorisation/puissance, TSB et rappels, plans d'entretien jusqu'à 200 000 km.",
   "start_url": "./index.html",
   "scope": "./",
   "id": "/mon-diag/",
