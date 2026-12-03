@@ -1,16 +1,35 @@
 {
   "name": "Mon Diag — Console ECM",
   "short_name": "Mon Diag",
-  "description": "Diagnostic automobile : 180 marques, corrélation des puissances réelles par modèle, auto-vérification, fiches pannes détaillées, TSB/rappels, plans d'entretien.",
+  "description": "Diagnostic automobile : 180 marques, motorisations et puissances réelles homologuées, pannes ciblées par marque/modèle/motorisation/puissance, TSB et rappels, plans d'entretien jusqu'à 200 000 km, corrélation et auto-vérification.",
   "start_url": "./index.html",
   "scope": "./",
+  "id": "/mon-diag/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#071019",
-  "theme_color": "#071019",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#06111c",
+  "theme_color": "#06111c",
   "lang": "fr",
+  "dir": "ltr",
+  "categories": ["utilities", "productivity", "business"],
   "icons": [
-    { "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "https://cdn-icons-png.flaticon.com/512/2620/2620591.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%2306111c'/%3E%3Crect x='24' y='24' width='144' height='144' rx='28' fill='none' stroke='%2322d3ee' stroke-width='5'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-size='84'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306111c'/%3E%3Crect x='64' y='64' width='384' height='384' rx='72' fill='none' stroke='%2322d3ee' stroke-width='12'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='220'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Nouveau diagnostic", "short_name": "Diagnostic", "url": "./index.html" },
+    { "name": "TSB & rappels", "short_name": "TSB", "url": "./index.html" },
+    { "name": "Audits de la base", "short_name": "Audits", "url": "./index.html" }
   ]
 }
