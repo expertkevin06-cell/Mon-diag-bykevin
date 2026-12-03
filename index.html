@@ -4,67 +4,61 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#071019">
-<title>Mon Diag — Console ECM · Corrélation puissances</title>
+<title>Mon Diag — Méga-base pannes & TSB ciblés</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="https://cdn-icons-png.flaticon.com/512/2620/2620591.png">
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
-:root{
---ink:#071019;--ink2:#0b1622;--surface:#0f1e2e;--surface2:#13283c;--line:#1d3a52;
---cyan:#22d3ee;--cyan-d:#0e7490;--lime:#a3e635;--amber:#f59e0b;--red:#ef4444;--magenta:#e879f9;
---sand:#e7dcc8;--mist:#9fb8cc;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--info:#38bdf8;
---grad-a:linear-gradient(120deg,#0e7490,#22d3ee 40%,#e879f9);
---grad-b:linear-gradient(120deg,#f59e0b,#ef4444);
---grad-c:linear-gradient(120deg,#a3e635,#22d3ee);
---grad-d:linear-gradient(120deg,#34d399,#a3e635);
---sb-track:#0b1622;--sb-thumb:#0e7490;--sb-thumb-h:#22d3ee}
+:root{--ink:#071019;--ink2:#0b1622;--surface:#0f1e2e;--surface2:#13283c;--line:#1d3a52;--cyan:#22d3ee;--cyan-d:#0e7490;--lime:#a3e635;--amber:#f59e0b;--red:#ef4444;--magenta:#e879f9;--sand:#e7dcc8;--mist:#9fb8cc;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;
+--grad-a:linear-gradient(120deg,#0e7490,#22d3ee 40%,#e879f9);--grad-b:linear-gradient(120deg,#f59e0b,#ef4444);--grad-c:linear-gradient(120deg,#a3e635,#22d3ee);--grad-d:linear-gradient(120deg,#34d399,#a3e635);--grad-e:linear-gradient(120deg,#e879f9,#f59e0b)}
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
 html{scroll-behavior:smooth}
 body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
-*{scrollbar-width:thin;scrollbar-color:var(--sb-thumb) var(--sb-track)}
+*{scrollbar-width:thin;scrollbar-color:var(--cyan-d) var(--ink2)}
 *::-webkit-scrollbar{width:10px;height:10px}
-*::-webkit-scrollbar-track{background:var(--sb-track);border-radius:8px}
-*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--sb-thumb),var(--cyan-d));border-radius:8px;border:2px solid var(--sb-track)}
-*::-webkit-scrollbar-thumb:hover{background:var(--sb-thumb-h)}
+*::-webkit-scrollbar-track{background:var(--ink2);border-radius:8px}
+*::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--cyan-d),#0e7490);border-radius:8px;border:2px solid var(--ink2)}
+*::-webkit-scrollbar-thumb:hover{background:var(--cyan)}
 #ecmCanvas{position:fixed;inset:0;z-index:0;display:block}
 #scrimBg{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(1200px 600px at 15% -10%,rgba(34,211,238,.14),transparent 60%),radial-gradient(900px 500px at 90% 10%,rgba(232,121,249,.12),transparent 60%),linear-gradient(180deg,rgba(7,16,25,.55),rgba(7,16,25,.86) 60%,rgba(7,16,25,.94))}
-.container{position:relative;z-index:2;max-width:1240px;margin:0 auto;padding:15px 15px 104px}
+.container{position:relative;z-index:2;max-width:1260px;margin:0 auto;padding:15px 15px 104px}
 .header{text-align:center;padding:26px 18px;background:linear-gradient(160deg,rgba(15,30,46,.92),rgba(11,22,34,.92));border:1px solid var(--line);border-radius:22px;margin-bottom:16px;backdrop-filter:blur(14px);box-shadow:0 20px 60px rgba(0,0,0,.5),inset 0 1px 0 rgba(34,211,238,.15)}
-.header h1{font-size:2.3em;font-weight:800;background:var(--grad-a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:.5px}
+.header h1{font-size:2.3em;font-weight:800;background:var(--grad-a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .header p{color:var(--mist);margin-top:6px}
 .header .chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
 .chip{font-size:.75em;font-weight:700;padding:5px 12px;border-radius:20px;border:1px solid var(--line);color:var(--cyan);background:rgba(34,211,238,.08)}
 .chip.m{color:var(--magenta);background:rgba(232,121,249,.08)}.chip.l{color:var(--lime);background:rgba(163,230,53,.08)}.chip.a{color:var(--amber);background:rgba(245,158,11,.08)}
-.nav-tabs{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px;padding:10px;background:rgba(7,16,25,.86);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px}
-.nav-tab{padding:10px 16px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:24px;color:var(--mist);cursor:pointer;font-weight:600;font-size:.88em;transition:.25s}
+.nav-tabs{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:18px;padding:10px;background:rgba(7,16,25,.88);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:18px}
+.nav-tab{padding:10px 15px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:24px;color:var(--mist);cursor:pointer;font-weight:600;font-size:.86em;transition:.25s}
 .nav-tab:hover{color:var(--cyan);border-color:var(--cyan-d);transform:translateY(-1px)}
 .nav-tab.active{background:var(--grad-a);color:#04121c;border-color:transparent;box-shadow:0 6px 20px rgba(34,211,238,.35)}
 .section{background:linear-gradient(170deg,rgba(15,30,46,.96),rgba(11,22,34,.96));border:1px solid var(--line);color:var(--sand);border-radius:22px;padding:24px;margin-bottom:18px;display:none;box-shadow:0 16px 50px rgba(0,0,0,.45)}
 .section.active{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
-.section h2{font-size:1.5em;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid transparent;border-image:var(--grad-a) 1;color:var(--sand)}
-.section h3{color:var(--cyan);margin:18px 0 10px;font-size:1.08em}
+.section h2{font-size:1.5em;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid transparent;border-image:var(--grad-a) 1}
+.section h3{color:var(--cyan);margin:18px 0 10px;font-size:1.06em}
 .form-group{margin-bottom:14px}
-.form-group label{display:block;font-weight:700;color:var(--mist);margin-bottom:6px;font-size:.9em;letter-spacing:.3px}
-.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand);font-size:1em;transition:.2s}
+.form-group label{display:block;font-weight:700;color:var(--mist);margin-bottom:6px;font-size:.9em}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand);font-size:1em}
 .form-group input:focus,.form-group select:focus,.form-group textarea:focus{outline:none;border-color:var(--cyan);box-shadow:0 0 0 3px rgba(34,211,238,.18)}
-.btn{padding:12px 20px;border:none;border-radius:24px;font-weight:700;cursor:pointer;margin:4px;text-transform:uppercase;font-size:.85em;letter-spacing:.6px;transition:.2s;color:#04121c}
+.btn{padding:12px 20px;border:none;border-radius:24px;font-weight:700;cursor:pointer;margin:4px;text-transform:uppercase;font-size:.84em;letter-spacing:.5px;transition:.2s;color:#04121c}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.1)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
 .btn-primary{background:var(--grad-a);box-shadow:0 6px 18px rgba(34,211,238,.3)}
-.btn-success{background:var(--grad-c);box-shadow:0 6px 18px rgba(163,230,53,.25)}
-.btn-danger{background:var(--grad-b);color:#fff;box-shadow:0 6px 18px rgba(239,68,68,.3)}
+.btn-success{background:var(--grad-c)}
+.btn-danger{background:var(--grad-b);color:#fff}
 .btn-secondary{background:var(--surface2);color:var(--mist);border:1px solid var(--line)}
 .btn-ghost{background:transparent;color:var(--cyan);border:1px solid var(--cyan-d)}
+.btn-mag{background:var(--grad-e);color:#1a0a1f}
 .alert{padding:12px 14px;border-radius:12px;margin:10px 0;font-weight:600;border:1px solid}
 .alert-info{background:rgba(56,189,248,.1);color:#bae6fd;border-color:rgba(56,189,248,.35)}
 .alert-success{background:rgba(52,211,153,.1);color:#a7f3d0;border-color:rgba(52,211,153,.35)}
 .alert-warning{background:rgba(251,191,36,.1);color:#fde68a;border-color:rgba(251,191,36,.35)}
 .alert-danger{background:rgba(248,113,113,.12);color:#fecaca;border-color:rgba(248,113,113,.4)}
-.login-box{max-width:430px;margin:40px auto;background:linear-gradient(170deg,rgba(15,30,46,.97),rgba(11,22,34,.97));border:1px solid var(--line);padding:32px;border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
-.login-box h2{color:var(--sand);text-align:center;margin-bottom:18px}
+.login-box{max-width:430px;margin:40px auto;background:linear-gradient(170deg,rgba(15,30,46,.97),rgba(11,22,34,.97));border:1px solid var(--line);padding:32px;border-radius:22px}
+.login-box h2{text-align:center;margin-bottom:18px}
 .hidden{display:none!important}
 .panel{background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
 .panel h4{color:var(--cyan);margin-bottom:10px}
@@ -73,22 +67,28 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 .switch input{width:20px;height:20px;accent-color:var(--cyan)}
 .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:10px}
 .stat{background:linear-gradient(160deg,var(--surface),var(--ink2));border:1px solid var(--line);color:var(--mist);border-radius:14px;padding:14px;text-align:center}
-.stat b{display:block;font-size:1.5em;background:var(--grad-a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.stat b{display:block;font-size:1.45em;background:var(--grad-a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 #toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--cyan-d);color:var(--sand);padding:14px 22px;border-radius:26px;display:none;z-index:60;font-weight:600;box-shadow:0 12px 40px rgba(0,0,0,.6);align-items:center;gap:14px;max-width:92vw}
 #toast button{background:var(--grad-c);border:none;border-radius:16px;padding:6px 14px;font-weight:700;cursor:pointer;color:#04121c}
 .user-info{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;margin-bottom:15px}
 .badge{padding:4px 12px;border-radius:16px;font-size:.75em;font-weight:700;margin-left:8px}
-.sev{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.72em;font-weight:800;letter-spacing:.5px}
+.sev{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.72em;font-weight:800}
 .sev.CRITIQUE{background:rgba(239,68,68,.18);color:#fca5a5;border:1px solid rgba(239,68,68,.5)}
 .sev.Élevée{background:rgba(245,158,11,.16);color:#fcd34d;border:1px solid rgba(245,158,11,.5)}
 .sev.Moyenne{background:rgba(56,189,248,.14);color:#7dd3fc;border:1px solid rgba(56,189,248,.45)}
+.tag{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.7em;font-weight:700;margin:2px 3px 2px 0;border:1px solid}
+.tag.m{color:#f5d0fe;border-color:rgba(232,121,249,.5);background:rgba(232,121,249,.1)}
+.tag.e{color:#bef264;border-color:rgba(163,230,53,.5);background:rgba(163,230,53,.1)}
+.tag.p{color:#fcd34d;border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.1)}
+.tag.g{color:var(--mist);border-color:var(--line);background:rgba(255,255,255,.03)}
+.tag.v{color:#a7f3d0;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
 .fiche-card{background:linear-gradient(165deg,var(--surface),var(--ink2));border:1px solid var(--line);border-left:4px solid var(--cyan);border-radius:14px;padding:16px;margin:12px 0;transition:.2s}
 .fiche-card:hover{border-color:var(--cyan-d);box-shadow:0 8px 26px rgba(34,211,238,.12)}
 .fiche-card.crit{border-left-color:var(--red)}.fiche-card.elev{border-left-color:var(--amber)}
-.fiche-card h5{color:var(--sand);font-size:1.02em;margin-bottom:8px}
-.fiche-card p{color:var(--mist);font-size:.9em;margin:5px 0;line-height:1.5}
+.fiche-card h5{color:var(--sand);font-size:1.01em;margin-bottom:8px}
+.fiche-card p{color:var(--mist);font-size:.89em;margin:5px 0;line-height:1.5}
 .fiche-card p b{color:var(--cyan)}
-.live-wrap{max-height:460px;overflow:auto;padding-right:6px;margin-top:10px}
+.live-wrap{max-height:520px;overflow:auto;padding-right:6px;margin-top:10px}
 .hist-row{display:flex;gap:12px;align-items:flex-start;background:var(--ink2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;cursor:grab}
 .hist-row.dragging{opacity:.45;border-style:dashed}
 .hist-row input[type=checkbox]{width:18px;height:18px;accent-color:var(--magenta);margin-top:3px}
@@ -96,36 +96,33 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 .viewchip{display:inline-flex;align-items:center;gap:8px;background:rgba(232,121,249,.1);border:1px solid rgba(232,121,249,.4);color:#f5d0fe;border-radius:18px;padding:6px 12px;margin:4px;font-size:.82em;font-weight:600;cursor:pointer}
 .viewchip button{background:none;border:none;color:#f0abfc;cursor:pointer;font-weight:800}
 #corrPanel{border:1px solid var(--line);border-radius:16px;padding:18px;margin:14px 0;background:linear-gradient(150deg,rgba(19,40,60,.9),rgba(11,22,34,.9))}
-#corrPanel.ok{border-color:rgba(52,211,153,.55);box-shadow:0 0 0 1px rgba(52,211,153,.15),0 10px 30px rgba(52,211,153,.08)}
-#corrPanel.warn{border-color:rgba(251,191,36,.55);box-shadow:0 10px 30px rgba(251,191,36,.08)}
-#corrPanel.bad{border-color:rgba(248,113,113,.6);box-shadow:0 10px 30px rgba(248,113,113,.1)}
+#corrPanel.ok{border-color:rgba(52,211,153,.55)}#corrPanel.warn{border-color:rgba(251,191,36,.55)}#corrPanel.bad{border-color:rgba(248,113,113,.6)}
 .corr-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
-.corr-verdict{font-weight:800;font-size:1.05em;letter-spacing:.4px}
-.corr-score{font-size:1.9em;font-weight:800;background:var(--grad-c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.corr-verdict{font-weight:800;font-size:1.03em}
+.corr-score{font-size:1.85em;font-weight:800;background:var(--grad-c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .corr-bar{height:10px;border-radius:8px;background:var(--ink2);border:1px solid var(--line);overflow:hidden;margin:10px 0}
 .corr-bar>i{display:block;height:100%;background:var(--grad-d)}
-.corr-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:8px;margin-top:10px}
-.corr-check{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.85em;color:var(--mist)}
+.corr-checks{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:8px;margin-top:10px}
+.corr-check{background:var(--ink2);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.84em;color:var(--mist)}
 .corr-check b{color:var(--sand);display:block;margin-bottom:3px}
 .corr-check.pass{border-left:3px solid var(--ok)}.corr-check.soft{border-left:3px solid var(--warn)}.corr-check.fail{border-left:3px solid var(--bad)}
-.pb-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.86em}
+.pb-table{width:100%;border-collapse:collapse;margin-top:10px;font-size:.85em}
 .pb-table th{background:var(--surface2);color:var(--cyan);text-align:left;padding:8px;border-bottom:1px solid var(--line)}
 .pb-table td{padding:8px;border-bottom:1px solid var(--line);color:var(--mist)}
 .pb-table tr.match td{color:var(--sand);background:rgba(52,211,153,.08)}
-#drawer{position:fixed;top:0;right:0;height:100%;width:min(520px,100%);background:linear-gradient(180deg,var(--surface),var(--ink));border-left:1px solid var(--cyan-d);z-index:40;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:22px;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+#drawer{position:fixed;top:0;right:0;height:100%;width:min(540px,100%);background:linear-gradient(180deg,var(--surface),var(--ink));border-left:1px solid var(--cyan-d);z-index:40;transform:translateX(102%);transition:transform .35s cubic-bezier(.2,.8,.2,1);overflow:auto;padding:22px;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
 #drawer.open{transform:none}
 #drawerScrim{position:fixed;inset:0;background:rgba(4,10,16,.6);backdrop-filter:blur(3px);z-index:39;opacity:0;pointer-events:none;transition:.3s}
 #drawerScrim.on{opacity:1;pointer-events:auto}
 #drawer .close{position:sticky;top:0;float:right;background:var(--grad-b);color:#fff;border:none;border-radius:14px;padding:8px 14px;cursor:pointer;font-weight:700;z-index:2}
-#ecmDock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:14px;align-items:center;overflow-x:auto;padding:10px 14px;background:rgba(7,16,25,.92);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
-#ecmDock .grp{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:var(--mist);font-size:.78em;font-weight:700;letter-spacing:.4px}
-#ecmDock input[type=range]{width:96px;accent-color:var(--cyan)}
+#ecmDock{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;gap:14px;align-items:center;overflow-x:auto;padding:10px 14px;background:rgba(7,16,25,.93);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+#ecmDock .grp{display:flex;align-items:center;gap:8px;flex:0 0 auto;color:var(--mist);font-size:.77em;font-weight:700}
+#ecmDock input[type=range]{width:92px;accent-color:var(--cyan)}
 #ecmDock input[type=checkbox]{width:16px;height:16px;accent-color:var(--lime)}
-#ecmDock select{background:var(--ink2);color:var(--sand);border:1px solid var(--line);border-radius:8px;padding:4px 6px;font-size:.9em}
-#ecmDock .dbtn{background:var(--surface2);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:.85em}
-#ecmDock .dbtn:hover{border-color:var(--cyan)}
+#ecmDock select{background:var(--ink2);color:var(--sand);border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+#ecmDock .dbtn{background:var(--surface2);border:1px solid var(--line);color:var(--cyan);border-radius:10px;padding:6px 10px;cursor:pointer;font-weight:700;font-size:.84em}
 #ecmDock .title{color:var(--magenta);font-weight:800;letter-spacing:1px}
-@media(max-width:768px){.nav-tabs{flex-direction:column}.nav-tab{width:100%;text-align:center}.header h1{font-size:1.7em}#ecmDock input[type=range]{width:70px}.corr-score{font-size:1.5em}}
+@media(max-width:768px){.nav-tabs{flex-direction:column}.nav-tab{width:100%;text-align:center}.header h1{font-size:1.7em}#ecmDock input[type=range]{width:68px}}
 </style>
 </head>
 <body>
@@ -145,22 +142,19 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 <span class="grp"><input type="checkbox" id="ecmWave" checked>CAN</span>
 <span class="grp"><input type="checkbox" id="ecmHex" checked>Hex</span>
 <span class="grp">Palette<select id="ecmPalette"><option value="cyan">Cyan/Magenta</option><option value="amber">Ambre/Rouge</option><option value="lime">Lime/Cyan</option></select></span>
-<button class="dbtn" id="ecmPause">⏸</button>
-<button class="dbtn" id="ecmRandom">🎲</button>
-<button class="dbtn" id="ecmReset">↺</button>
-<button class="dbtn" id="ecmExport">PNG</button>
+<button class="dbtn" id="ecmPause">⏸</button><button class="dbtn" id="ecmRandom">🎲</button><button class="dbtn" id="ecmReset">↺</button><button class="dbtn" id="ecmExport">PNG</button>
 </div>
 
 <div class="container">
 <div class="header">
 <h1>🔧 Mon Diag</h1>
-<p>Console ECM — corrélation des puissances réelles par marque &amp; modèle</p>
-<div class="chips"><span class="chip">180 marques</span><span class="chip m">Puissances homologuées</span><span class="chip l">Auto-vérification</span><span class="chip a">Fiches pannes live</span></div>
+<p>Méga-base ciblée : marque × modèle × motorisation × puissance × années</p>
+<div class="chips"><span class="chip">180 marques</span><span class="chip m">Pannes ciblées</span><span class="chip l">TSB & rappels</span><span class="chip a">Corrélation puissances</span></div>
 </div>
 
 <div id="loginSection" class="login-box">
 <h2>🔐 Connexion</h2>
-<div class="alert alert-info">Saisie visible — aucun masquage par points. Accès réservé aux utilisateurs autorisés.</div>
+<div class="alert alert-info">Saisie visible — aucun masquage par points.</div>
 <div class="form-group"><label>Identifiant</label><input type="text" id="loginUsername" autocomplete="off" spellcheck="false"></div>
 <div class="form-group"><label>Mot de passe</label><input type="text" id="loginPassword" autocomplete="off" spellcheck="false"></div>
 <button class="btn btn-primary" style="width:100%" onclick="handleLogin()">Se connecter</button>
@@ -174,9 +168,10 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 <div class="nav-tabs">
 <div class="nav-tab active" onclick="showSection('diagnostic')">🚗 Diagnostic</div>
 <div class="nav-tab" onclick="showSection('analysis')">🤖 Analyse</div>
+<div class="nav-tab" onclick="showSection('tsb')">📋 TSB & rappels</div>
 <div class="nav-tab" onclick="showSection('fiches')">📚 Fiches</div>
 <div class="nav-tab" onclick="showSection('history')">🗂️ Historique</div>
-<div class="nav-tab" onclick="showSection('database')">📋 Base &amp; corrélation</div>
+<div class="nav-tab" onclick="showSection('database')">📊 Base & audits</div>
 <div class="nav-tab" onclick="showSection('updates')">🔄 MAJ</div>
 <div class="nav-tab admin-only hidden" onclick="showSection('admin')">👥 Supervision</div>
 </div>
@@ -185,37 +180,49 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 <h2>🚗 Diagnostic véhicule</h2>
 <div class="form-group"><label>Marque</label><select id="brandSelect" onchange="MD_onBrand()"><option value="">--</option></select></div>
 <div class="form-group"><label>Modèle</label><select id="modelSelect" onchange="MD_onModel()"><option value="">--</option></select></div>
-<div class="form-group"><label>Motorisation / puissance réelle</label><select id="engineSelect" onchange="MD_onEngine()"><option value="">--</option></select></div>
-
-<div id="corrPanel"><div class="alert alert-info">Sélectionnez marque → modèle → motorisation : la corrélation des puissances réelles est vérifiée automatiquement.</div></div>
-
+<div class="form-group"><label>Motorisation / puissance</label><select id="engineSelect" onchange="MD_onEngine()"><option value="">--</option></select></div>
+<div id="corrPanel"><div class="alert alert-info">Sélectionnez marque → modèle → motorisation : corrélation des puissances et ciblage des pannes/TSB automatiques.</div></div>
 <div class="form-group"><label>VIN (optionnel)</label><input id="vinInput" maxlength="17"></div>
-<div class="form-group"><label>Symptômes constatés</label><textarea id="symptoms" rows="4" placeholder="Comportement, bruits, voyants…"></textarea></div>
-<div class="form-group"><label>Codes DTC (un par ligne)</label><textarea id="dtcCodes" rows="3" placeholder="P0300&#10;P0420"></textarea></div>
+<div class="form-group"><label>Symptômes constatés</label><textarea id="symptoms" rows="4"></textarea></div>
+<div class="form-group"><label>Codes DTC (un par ligne)</label><textarea id="dtcCodes" rows="3"></textarea></div>
 <div class="row"><button class="btn btn-primary" onclick="saveDiagnostic()">💾 Enregistrer</button>
 <button class="btn btn-success" onclick="analyzeDiagnostic()">🤖 Analyser</button>
 <button class="btn btn-secondary" onclick="MD_newDiagnostic()">＋ Nouveau</button></div>
 
-<h3>🧩 Toutes les pannes documentées pour cette motorisation</h3>
+<h3>🎯 Pannes ciblées pour cette motorisation</h3>
 <div class="row">
 <select id="liveDomain" onchange="MD_renderLiveFiches()" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)">
-<option value="">Tous domaines</option><option value="moteur">Moteur</option><option value="emission">Antipollution</option><option value="transmission">Transmission</option><option value="electrique">Électrique</option><option value="batterie">Batterie HV</option><option value="chassis">Châssis / ADAS / Airbag</option></select>
+<option value="">Tous domaines</option><option value="moteur">Moteur</option><option value="emission">Antipollution</option><option value="transmission">Transmission</option><option value="electrique">Électrique</option><option value="batterie">Batterie HV</option><option value="chassis">Châssis/ADAS/Airbag</option><option value="carrosserie">Carrosserie/Électronique</option></select>
+<select id="liveScope" onchange="MD_renderLiveFiches()" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)">
+<option value="">Toutes précisions</option><option value="engine">Ciblées motorisation/puissance</option><option value="model">Ciblées modèle</option><option value="brand">Ciblées marque</option><option value="generic">Génériques</option></select>
 <select id="liveSort" onchange="MD_renderLiveFiches()" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)">
-<option value="sev">Tri : sévérité</option><option value="cost">Tri : coût</option><option value="km">Tri : km</option></select>
+<option value="spec">Tri : précision</option><option value="sev">Tri : sévérité</option><option value="cost">Tri : coût</option><option value="km">Tri : km</option></select>
 <span id="liveCount" style="color:var(--mist);font-weight:700"></span>
 </div>
-<div class="live-wrap" id="liveFiches"><div class="alert alert-info">Sélectionnez un véhicule pour afficher les fiches pannes détaillées.</div></div>
+<div class="live-wrap" id="liveFiches"><div class="alert alert-info">Sélectionnez un véhicule.</div></div>
 </div>
 
 <div id="analysisSection" class="section"><h2>🤖 Analyse des symptômes</h2><div id="analysisResult"></div>
 <button class="btn btn-primary" onclick="MD_generatePDF()">📄 PDF du rapport</button></div>
 
+<div id="tsbSection" class="section">
+<h2>📋 TSB & rappels ciblés</h2>
+<div class="alert alert-info">Ciblage par marque / modèle / code moteur / plage de puissance / années. Les références « vérifiées » correspondent à des campagnes publiques connues ; les autres sont des références internes à confirmer par VIN.</div>
+<div class="row">
+<select id="tsbBrand" onchange="MD_renderTSB()" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)"><option value="">Toutes marques</option></select>
+<input id="tsbSearch" placeholder="Rechercher modèle, moteur, référence…" style="flex:1;min-width:200px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)" oninput="MD_renderTSB()">
+<select id="tsbType" onchange="MD_renderTSB()" style="padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ink2);color:var(--sand)"><option value="">Tous types</option><option>Rappel</option><option>TSB</option><option>Campagne</option></select>
+<button class="btn btn-mag" onclick="MD_exportTSB()">⬇️ CSV</button>
+</div>
+<div id="tsbInfo" style="margin:10px 0;font-weight:700;color:var(--mist)"></div>
+<div id="tsbList"></div>
+</div>
+
 <div id="fichesSection" class="section">
 <h2>📚 Navigateur de fiches</h2>
-<div class="alert alert-info">Fiche = marque × modèle × motorisation × plage d'années × panne documentée. « Homologué » = puissance déclarée pour le modèle ; « plage admissible » = dérivé à confirmer par VIN.</div>
 <div id="viewChips"></div>
 <div class="row">
-<input id="ficheSearch" placeholder="Rechercher modèle, moteur, code, panne…" style="flex:1;min-width:200px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand)" oninput="MD_ficheSearch()">
+<input id="ficheSearch" placeholder="Rechercher…" style="flex:1;min-width:180px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand)" oninput="MD_ficheSearch()">
 <select id="ficheBrand" onchange="MD_ficheSearch()" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand)"><option value="">Toutes marques</option></select>
 <select id="ficheSev" onchange="MD_ficheSearch()" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand)"><option value="">Toutes sévérités</option><option>CRITIQUE</option><option>Élevée</option><option>Moyenne</option></select>
 <select id="ficheFuel" onchange="MD_ficheSearch()" style="padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--ink2);color:var(--sand)"><option value="">Tous carburants</option><option>Essence</option><option>Diesel</option><option>Hybride</option><option>Hybride rechargeable</option><option>Électrique</option><option>GPL</option></select>
@@ -228,28 +235,31 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 </div>
 
 <div id="historySection" class="section">
-<h2>🗂️ Historique des diagnostics</h2>
+<h2>🗂️ Historique</h2>
 <div class="row"><button class="btn btn-danger" onclick="MD_histDeleteSelected()">🗑 Supprimer sélection</button><span id="historyCount" style="color:var(--mist);font-weight:700"></span></div>
-<div class="alert alert-info">Glissez-déposez pour réordonner. Suppression avec annulation immédiate.</div>
+<div class="alert alert-info">Glissez-déposez pour réordonner. Suppression avec annulation.</div>
 <div id="historyList"></div>
 </div>
 
 <div id="databaseSection" class="section">
-<h2>📋 Base &amp; corrélation des puissances</h2>
+<h2>📊 Base & audits</h2>
 <div id="databaseStats"></div>
-<div class="panel"><h4>🎯 Audit de corrélation global</h4>
-<div class="row"><button class="btn btn-primary" onclick="MD_runCorrelationAudit()">🔍 Auditer toute la base</button>
-<button class="btn btn-success" onclick="MD_autocorrectAll()">🛠️ Auto-corriger les puissances</button>
-<button class="btn btn-secondary" onclick="MD_exportCorrelation()">⬇️ Rapport CSV</button></div>
-<div id="corrAudit" style="margin-top:12px"><div class="alert alert-info">Lancez l'audit pour vérifier chaque motorisation face au modèle et à la marque.</div></div>
-</div>
+<div class="panel"><h4>🎯 Audit corrélation des puissances</h4>
+<div class="row"><button class="btn btn-primary" onclick="MD_runCorrelationAudit()">🔍 Auditer</button>
+<button class="btn btn-success" onclick="MD_autocorrectAll()">🛠️ Recorréler</button>
+<button class="btn btn-secondary" onclick="MD_exportCorrelation()">⬇️ CSV</button></div>
+<div id="corrAudit" style="margin-top:12px"></div></div>
+<div class="panel"><h4>🧩 Audit couverture pannes & TSB</h4>
+<div class="row"><button class="btn btn-mag" onclick="MD_runCoverageAudit()">🔍 Auditer la couverture</button>
+<button class="btn btn-secondary" onclick="MD_exportCoverage()">⬇️ CSV</button></div>
+<div id="covAudit" style="margin-top:12px"></div></div>
 </div>
 
 <div id="updatesSection" class="section">
-<h2>🔄 Mises à jour &amp; intégrité</h2>
+<h2>🔄 Mises à jour & intégrité</h2>
 <div class="panel"><h4>📅 Cycle</h4><div id="updStatus" class="alert alert-info">…</div>
 <div class="row"><span>Dernière : <b id="updLast">—</b></span><span>Prochaine : <b id="updNext">—</b></span></div>
-<div class="row"><label class="switch"><input type="checkbox" id="updAutoToggle" onchange="MD_setAuto(this.checked)"> MAJ automatique 15 jours</label></div>
+<div class="row"><label class="switch"><input type="checkbox" id="updAutoToggle" onchange="MD_setAuto(this.checked)"> MAJ auto 15 jours</label></div>
 <div class="row"><button class="btn btn-primary" onclick="MD_forceUpdate()">⬆️ MAJ manuelle (+1500 fiches)</button></div></div>
 <div class="panel"><h4>🧬 Intégration par lots</h4><div id="batchReport"></div>
 <div class="row"><button class="btn btn-success admin-only hidden" onclick="MD_integrateAllNow()">⏩ Tout intégrer (admin)</button></div></div>
@@ -268,7 +278,7 @@ body{background:var(--ink);min-height:100vh;color:var(--sand);overflow-x:hidden}
 
 <div id="adminSection" class="section admin-only hidden">
 <h2>👥 Supervision</h2><div id="adminStats"></div>
-<div class="panel"><h4>📡 Diffusion</h4><p id="pubRev" style="color:var(--mist)"></p><button class="btn btn-primary" onclick="MD_publishPrompt()">📡 Diffuser aux tiers</button></div>
+<div class="panel"><h4>📡 Diffusion</h4><p id="pubRev" style="color:var(--mist)"></p><button class="btn btn-primary" onclick="MD_publishPrompt()">📡 Diffuser</button></div>
 <div class="panel"><h4>🧑‍🤝‍🧑 Tiers</h4><div id="tiersTable"></div></div>
 </div>
 </div>
