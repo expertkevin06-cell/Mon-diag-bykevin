@@ -1,4 +1,4 @@
-/* ═══ MON DIAG v27 — DONNÉES : 180 MARQUES ═══ */
+/* ═══ MON DIAG v28 — DONNÉES : 180 MARQUES ═══ */
 const SEED=[
 "peugeot|Peugeot|France|Stellantis|FR|208:2012:2026:C;2008:2013:2026:U;308:2013:2026:K;3008:2016:2026:S;5008:2017:2026:7;508:2018:2026:B;Rifter:2018:2026:L;Partner:2008:2026:V;e-208:2019:2026:Ce;e-2008:2019:2026:Ue;e-3008:2024:2027:Se;RCZ:2010:2015:Z",
 "citroen|Citroën|France|Stellantis|FR|C3:2016:2026:C;C3 Aircross:2017:2026:U;C4:2020:2026:K;C5 Aircross:2018:2026:S;Berlingo:2008:2026:L;ë-C4:2020:2026:Ke;Ami:2020:2026:Qe",
@@ -37,7 +37,7 @@ const SEED=[
 "fiat|Fiat|Italie|Stellantis|IT|500:2015:2026:C;Panda:2011:2026:C;Tipo:2015:2026:K;500X:2014:2023:U;500e:2020:2026:Ce;600e:2023:2026:Ue;Topolino:2023:2026:Qe;Ducato:2014:2026:V;Doblo:2010:2026:L",
 "alfa_romeo|Alfa Romeo|Italie|Stellantis|IT|Giulia:2016:2026:B;Stelvio:2017:2026:S;Tonale:2022:2026:S;Junior:2024:2026:U;Giulietta:2010:2020:K;4C:2013:2020:Z",
 "lancia|Lancia|Italie|Stellantis|IT|Ypsilon:2011:2026:C;Ypsilon EV:2024:2026:Ce;Delta:2008:2014:K",
-"ferrari|Ferrari|Italie|Ferrari|IT|Roma:2020:2026:G;296 GTB:2022:2026:Hh;SF90:2019:2026:Hh;Purosangue:2022:2026:S;12Cilindri:2024:2027:G;F8 Tributo:2019:2023:H;812:2017:2024:G",
+"ferrari|Ferrari|Italie|Ferrari|IT|Roma:2020:2026:G;296 GTB:2022:2026:Hh;SF90:2019:2026:Hh;Purosangue:2022:2026:S;12Cilindri:2024:2027:G;F8 Tributo:2019:2023:H",
 "lamborghini|Lamborghini|Italie|VAG|IT|Huracán:2014:2024:H;Revuelto:2023:2027:Hh;Urus:2018:2026:S;Temerario:2024:2027:Hh;Aventador:2011:2022:H",
 "maserati|Maserati|Italie|Stellantis|IT|Ghibli:2013:2023:B;Levante:2016:2026:S;Grecale:2022:2026:S;MC20:2021:2026:H;GranTurismo:2023:2026:G",
 "abarth|Abarth|Italie|Stellantis|IT|595:2016:2023:C;695:2016:2023:C;500e:2023:2026:Ce;600e:2024:2026:Ue;124 Spider:2016:2020:R",
@@ -181,7 +181,6 @@ const SEED=[
 "drako|Drako|États-Unis|Indépendant|NICHE|GTE:2021:2025:Be",
 "bollinger|Bollinger|États-Unis|Indépendant|NICHE|B1:2023:2026:Se;B2:2023:2026:Pe;B4:2024:2026:Ve"
 ];
-
 const PBR=[
 "peugeot>208|999/68/95/E/12/19/EB0,1199/82/118/E/12/20/EB2,1199/110/205/E/14/20/EB2ADTD,1199/130/230/E/19/26/EB2ADTX,1499/100/250/D/18/23/DV5RC",
 "peugeot>2008|1199/100/205/E/19/26/EB2ADTS,1199/130/230/E/19/26/EB2ADTX,1499/130/300/D/18/26/DV5RUC",
@@ -378,7 +377,6 @@ const PBR=[
 "togg>T10X|0/218/350/B/23/26/EV218,0/435/700/B/23/26/EV435",
 "vinfast>VF 8|0/349/500/B/22/26/EV349,0/402/620/B/22/26/EV402"
 ];
-
 const FAM={EB2:[["1.2 PureTech 82","EB2",1199,82,118,"Essence"],["1.2 PureTech 110","EB2ADTD",1199,110,205,"Essence"],["1.2 PureTech 130","EB2ADTX",1199,130,230,"Essence"]],
 EP6:[["1.6 THP 156","EP6CDT",1598,156,240,"Essence",2006,2015],["1.6 PureTech 180","EP6FADTX",1598,180,250,"Essence"]],
 DV5:[["1.5 BlueHDi 100","DV5RC",1499,100,250,"Diesel"],["1.5 BlueHDi 130","DV5RUC",1499,130,300,"Diesel"]],
@@ -404,7 +402,6 @@ const BFAM={peugeot:["EB2","EP6","DV5","DW10","EV"],citroen:["EB2","EP6","DV5","
 const FLAB=[[/^EB/,"PureTech"],[/^EP6/,"THP"],[/^DV/,"BlueHDi"],[/^DW/,"BlueHDi"],[/^CHZ|^CHY|^DPC/,"TSI"],[/^CZP|^DKZ|^DNN|^DJH/,"TSI"],[/^DSR|^DSU|^DEU/,"TDI"],[/^H4D/,"TCe"],[/^H5H/,"TCe"],[/^K9K/,"dCi"],[/^SFJ/,"EcoBoost"],[/^BCA|^YMA/,"EcoBlue"],[/^B38|^B48|^B58/,"TwinPower"],[/^B47|^N47/,"diesel"],[/^M25|^M26|^M28/,"essence"],[/^OM6/,"diesel"],[/^2ZR|^M15A|^M20A|^A25A|^LFB|^LEB|^HR1/,"Hybrid"],[/^G4F|^G4L|^G3L/,"T-GDi"],[/^D4F/,"CRDi"],[/^EV|^APP/,"Électrique"]];
 const famL=c=>{for(const[r,l]of FLAB)if(r.test(c))return l;return "moteur";};
 const engL=(cc,ch,f,c)=>f==="Électrique"?"Électrique "+ch+" ch":(cc/1000).toFixed(1)+" "+famL(c)+" "+ch;
-
 const FRAW=[
 "M01|Courroie humide PureTech|CRITIQUE|Très fréquent|40000|120000|peugeot,citroen,ds,opel,vauxhall||EB2|Essence|60|140|2012|2026|Voyant pression huile,Claquement moteur,Perte puissance|Courroie désintégrée,Crépine colmatée|Kit distribution URGENT,Nettoyage circuit,Huile 0W30 C2|800|4000|P0016,P0520,P0522|moteur",
 "M02|Bougies TSB Stellantis|Élevée|Fréquent|0|60000|peugeot,citroen,ds,opel,fiat,alfa_romeo,jeep,abarth,lancia||EB2,GSE,TJet|Essence|60|180|2017|2026|Voyant moteur,Ratés allumage|Écartement électrode usine|Remplacement GRATUIT 4 bougies|0|200|P0300,P0301,P0302,P0303,P0304|moteur",
@@ -467,7 +464,6 @@ const FRAW=[
 "M59|Sportive DCT|Élevée|Moyen|20000|120000|ferrari,lamborghini,mclaren,porsche,aston_martin,maserati,bugatti,koenigsegg|||Essence,Hybride rechargeable|400|2000|2010|2027|À-coups à chaud|Embrayages DCT usés|Vidange DCT,Kit embrayages|2000|12000|P1735,P0730|transmission",
 "M60|Climatisation|Élevée|Fréquent|60000|220000||||Essence,Diesel,Hybride,Hybride rechargeable,Électrique|0|2000|2006|2027|Climatisation inefficace|Compresseur HS|Recherche fuite,Recharge|250|1600||carrosserie"
 ];
-
 const TRAW=[
 "T01|PSA-STELLANTIS-2020-012|Rappel|1|peugeot,citroen,ds,opel,vauxhall||EB2|Essence|60|140|2012|2026|Courroie distribution humide|CRITIQUE|2020-06-15|Remplacement kit distribution + nettoyage. Huile 0W30 C2.|moteur",
 "T02|STELLANTIS-TSB-2026-07-21|TSB|1|peugeot,citroen,ds,opel,fiat,alfa_romeo,jeep,abarth,lancia||EB2,GSE,TJet|Essence|60|180|2017|2026|Bougies défectueuses|Élevée|2026-07-21|Remplacement GRATUIT 4 bougies NGK/Bosch.|moteur",
@@ -520,7 +516,6 @@ const TRAW=[
 "T49|DACIA-SPRING-BMS|TSB|0|dacia|Spring|EV45,EV65|Électrique|40|70|2021|2026|BMS froid|Élevée|2023-11-20|MAJ BMS.|batterie",
 "T50|GENERIC-12V|TSB|0||||Essence,Diesel,Hybride,Hybride rechargeable,Électrique,GPL|0|2500|2006|2027|Batterie 12V|Élevée|2020-01-01|Remplacement 12V.|electrique"
 ];
-
 const OPS={
 oil:{l:"Vidange huile moteur + filtre",c:"Moteur",cost:[90,230],cr:2},
 airf:{l:"Filtre à air",c:"Filtration",cost:[25,75],cr:1},
@@ -571,7 +566,6 @@ lpg:{l:"Contrôle circuit GPL + filtres",c:"GPL",cost:[95,300],cr:2},
 lpgtank:{l:"Contrôle décennal réservoir GPL",c:"GPL",cost:[130,340],cr:2}
 };
 const OPCS=[...new Set(Object.values(OPS).map(o=>o.c))];
-
 const OEM={
 peugeot:{oil:"0W30 C2 · PSA B71 2312",cap:3.5,km:25000,mo:12,dist:"wet",distKm:100000,distMo:72,gear:"eat",gKm:80000,fuelKm:40000,sparkKm:60000,coolMo:48,eolys:120000,note:"Courroie humide : huile 0W30 C2 impérative, contrôle dès 60 000 km."},
 citroen:{oil:"0W30 C2 · PSA B71 2312",cap:3.5,km:25000,mo:12,dist:"wet",distKm:100000,distMo:72,gear:"eat",gKm:80000,fuelKm:40000,sparkKm:60000,coolMo:48,eolys:120000,note:"Courroie humide : huile 0W30 C2 impérative."},
@@ -618,7 +612,6 @@ lamborghini:{oil:"0W40 ACEA A3/B4",cap:9.5,km:10000,mo:12,dist:"chain",distKm:0,
 mclaren:{oil:"0W40 ACEA A3/B4",cap:8.0,km:10000,mo:12,dist:"chain",distKm:0,distMo:0,gear:"dsg",gKm:40000,fuelKm:40000,sparkKm:30000,coolMo:48,note:"Entretien annuel constructeur."},
 bugatti:{oil:"10W60 spécifique",cap:16,km:10000,mo:12,dist:"chain",distKm:0,distMo:0,gear:"dsg",gKm:30000,fuelKm:30000,sparkKm:20000,coolMo:24,note:"Entretien annuel constructeur obligatoire, coûts très élevés."}
 };
-
 const FRULE={
 EB2:{dist:"wet",distKm:100000,distMo:72,prevKm:60000,prevMo:72,oil:"0W30 C2 · PSA B71 2312",cap:3.5,km:25000,mo:12,sparkKm:60000,decal:60000,note:"Courroie immergée : contrôle visuel 60 000 km, remplacement préventif 60 000 km/6 ans."},
 EP6:{dist:"chain",chainKm:60000,oil:"0W30 C2",cap:4.0,km:20000,mo:12,sparkKm:40000,decal:60000,inject:80000,note:"THP : chaîne + tendeur à contrôler dès 60 000 km, calamine admission."},
