@@ -1,7 +1,7 @@
 {
   "name": "Mon Diag — Console ECM Supra",
   "short_name": "Mon Diag",
-  "description": "Diagnostic prédictif 180 marques, entretien 200 000 km, sauvegarde locale admin, diffusion temps réel tiers. Icône & fond : Toyota Supra orange.",
+  "description": "Diagnostic prédictif 180 marques, entretien 200 000 km, sauvegarde locale admin, diffusion temps réel tiers. Icône et fond Supra orange intégrés.",
   "start_url": "./index.html",
   "scope": "./",
   "id": "/mon-diag/",
@@ -14,9 +14,8 @@
   "dir": "ltr",
   "categories": ["utilities", "productivity", "business"],
   "icons": [
-    { "src": "supra.jpg", "sizes": "any", "type": "image/jpeg", "purpose": "any" },
-    { "src": "supra.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "maskable" },
-    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%2306111c'/%3E%3Crect x='24' y='24' width='144' height='144' rx='28' fill='none' stroke='%23ff7a1a' stroke-width='6'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-size='84'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" }
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2306111c'/%3E%3Ccircle cx='96' cy='96' r='76' fill='none' stroke='%23ff7a18' stroke-width='3' opacity='.7'/%3E%3Cpath d='M22 122h148l-8-24-30-7-24-22-46-2-26 24-16 7z' fill='%23ff7a18'/%3E%3Cpath d='M70 68l40 2 18 18-64-2z' fill='%230b2233' stroke='%2322d3ee' stroke-width='2'/%3E%3Cpath d='M148 82h26v7h-26z' fill='%2322d3ee'/%3E%3Cpath d='M164 89h6v14h-6z' fill='%23e879f9'/%3E%3Ccircle cx='60' cy='124' r='15' fill='%230b1a24' stroke='%239db6c9' stroke-width='4'/%3E%3Ccircle cx='134' cy='124' r='15' fill='%230b1a24' stroke='%239db6c9' stroke-width='4'/%3E%3Cpath d='M22 134h148' stroke='%23e879f9' stroke-width='4'/%3E%3C/svg%3E", "sizes": "192x192", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%2306111c'/%3E%3Ccircle cx='256' cy='256' r='196' fill='none' stroke='%23ff7a18' stroke-width='8' opacity='.7'/%3E%3Cpath d='M60 326h392l-21-64-80-19-64-58-122-6-70 64-42 19z' fill='%23ff7a18'/%3E%3Cpath d='M186 182l106 6 48 48-170-6z' fill='%230b2233' stroke='%2322d3ee' stroke-width='5'/%3E%3Cpath d='M394 218h70v19h-70z' fill='%2322d3ee'/%3E%3Cpath d='M436 237h16v38h-16z' fill='%23e879f9'/%3E%3Ccircle cx='160' cy='332' r='40' fill='%230b1a24' stroke='%239db6c9' stroke-width='10'/%3E%3Ccircle cx='358' cy='332' r='40' fill='%230b1a24' stroke='%239db6c9' stroke-width='10'/%3E%3Cpath d='M60 358h392' stroke='%23e879f9' stroke-width='10'/%3E%3C/svg%3E", "sizes": "512x512", "type": "image/svg+xml", "purpose": "any maskable" }
   ],
   "shortcuts": [
     { "name": "Nouveau diagnostic", "short_name": "Diagnostic", "url": "./index.html" },
