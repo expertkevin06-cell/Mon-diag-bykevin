@@ -1,7 +1,7 @@
 {
-  "name": "Mon Diag — Console ECM",
+  "name": "Mon Diag — Console ECM Supra",
   "short_name": "Mon Diag",
-  "description": "Diagnostic automobile prédictif : 180 marques, motorisations et puissances réelles homologuées, pannes ciblées par marque/modèle/motorisation/puissance, TSB et rappels, plans d'entretien jusqu'à 200 000 km.",
+  "description": "Diagnostic automobile prédictif : 180 marques, motorisations et puissances réelles homologuées, pannes ciblées, TSB et rappels, plans d'entretien jusqu'à 200 000 km, fond Toyota Supra orange.",
   "start_url": "./index.html",
   "scope": "./",
   "id": "/mon-diag/",
@@ -15,13 +15,13 @@
   "categories": ["utilities", "productivity", "business"],
   "icons": [
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%2306111c'/%3E%3Crect x='24' y='24' width='144' height='144' rx='28' fill='none' stroke='%2322d3ee' stroke-width='5'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-size='84'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='38' fill='%2306111c'/%3E%3Crect x='24' y='24' width='144' height='144' rx='28' fill='none' stroke='%23ff7a1a' stroke-width='6'/%3E%3Ctext x='96' y='128' text-anchor='middle' font-size='84'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
       "sizes": "192x192",
       "type": "image/svg+xml",
       "purpose": "any"
     },
     {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306111c'/%3E%3Crect x='64' y='64' width='384' height='384' rx='72' fill='none' stroke='%2322d3ee' stroke-width='12'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='220'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2306111c'/%3E%3Crect x='64' y='64' width='384' height='384' rx='72' fill='none' stroke='%23ff7a1a' stroke-width='14'/%3E%3Ctext x='256' y='340' text-anchor='middle' font-size='220'%3E%F0%9F%94%A7%3C/text%3E%3C/svg%3E",
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
@@ -29,7 +29,7 @@
   ],
   "shortcuts": [
     { "name": "Nouveau diagnostic", "short_name": "Diagnostic", "url": "./index.html" },
-    { "name": "TSB & rappels", "short_name": "TSB", "url": "./index.html" },
-    { "name": "Audits de la base", "short_name": "Audits", "url": "./index.html" }
+    { "name": "Plan d'entretien", "short_name": "Entretien", "url": "./index.html" },
+    { "name": "TSB & rappels", "short_name": "TSB", "url": "./index.html" }
   ]
 }
