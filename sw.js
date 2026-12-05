@@ -1,5 +1,5 @@
-const CACHE = "mondiag-v29";
-const ASSETS = ["./", "./index.html", "./data.js", "./app.js", "./manifest.json", "./supra.jpg"];
+const CACHE = "mondiag-v30";
+const ASSETS = ["./", "./index.html", "./data.js", "./app.js", "./manifest.json"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.allSettled(ASSETS.map(a => c.add(a).catch(() => {})))).then(() => self.skipWaiting()));
 });
