@@ -182,6 +182,7 @@ textarea{resize:vertical;line-height:1.5}
 .chkhead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 #chkScore{font-size:1.9em;font-weight:800;background:var(--gd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
 #checkDetail{max-height:600px;overflow:auto;padding-right:6px}
+#liveLog{max-height:180px;overflow:auto}
 .mut{color:var(--mist)}.sm{font-size:.84em}
 @media(max-width:820px){nav{flex-direction:column}.tab{width:100%;text-align:center}.hero h1{font-size:1.75em}#dock input[type=range]{width:62px}.cs{font-size:1.5em}.wrap{padding-bottom:132px}.sugg{max-height:220px}#mntCtl{top:auto;position:relative}#mntCtl input[type=range]{width:80px}.cc{grid-template-columns:1fr}#bgSupra{background-position:center 70%}}
 </style>
@@ -212,7 +213,7 @@ textarea{resize:vertical;line-height:1.5}
 <div class="wrap">
 <div class="hero">
 <h1>🔧 Mon Diag</h1>
-<p>Console ECM — 180 marques · recherche prédictive massive · plan d'entretien 200 000 km</p>
+<p>Console ECM — 180 marques · prédictif massif · entretien 200 000 km · sauvegarde & diffusion temps réel</p>
 <div class="pills"><span class="pill" id="pBrand">180 marques</span><span class="pill m" id="pFault">pannes ciblées</span><span class="pill l" id="pTsb">TSB & rappels</span><span class="pill v" id="pMnt">entretien OEM</span><span class="pill a" id="pFiche">fiches</span></div>
 </div>
 
@@ -227,7 +228,7 @@ textarea{resize:vertical;line-height:1.5}
 </div>
 
 <div id="app" class="hide">
-<div class="uinfo"><div><strong id="uname"></strong><span id="ubadge" class="bdg"></span></div><button class="b b3" onclick="MD_logout()">Déconnexion</button></div>
+<div class="uinfo"><div><strong id="uname"></strong><span id="ubadge" class="bdg"></span><span id="liveBadge"></span></div><button class="b b3" onclick="MD_logout()">Déconnexion</button></div>
 <nav>
 <div class="tab on" onclick="MD_sec('diag')">🚗 Diagnostic</div>
 <div class="tab" onclick="MD_sec('mnt')">🔧 Entretien 200 000 km</div>
@@ -356,7 +357,7 @@ textarea{resize:vertical;line-height:1.5}
 </div>
 
 <div id="majSec" class="sec">
-<h2>🔄 Mises à jour, purge & auto-vérification massive</h2>
+<h2>🔄 MAJ, purge, réparations & auto-vérification</h2>
 <div class="pn"><h4>📅 Cycle de mise à jour</h4><div id="uStat" class="al ai">…</div>
 <div class="rw sm mut"><span>Dernière : <b id="uLast">—</b></span><span>Prochaine : <b id="uNext">—</b></span></div>
 <div class="rw" style="margin-top:8px"><label class="sw"><input type="checkbox" id="uAuto" onchange="MD_setAuto(this.checked)"> MAJ auto 15 jours</label></div>
@@ -365,10 +366,13 @@ textarea{resize:vertical;line-height:1.5}
 <div class="rw"><button class="b b2 adm hide" onclick="MD_allNow()">⏩ Tout intégrer (admin)</button></div></div>
 <div class="pn"><h4>🧹 Purge & journal de lancement APK</h4><div id="purgeInfo"></div>
 <div class="rw adm hide"><button class="b b3" onclick="MD_purgeNow()">🧹 Purger & reconstruire (admin)</button></div></div>
+<div class="pn"><h4>🩹 Réparations internes massives & correctifs</h4>
+<div class="rw"><button class="b b2" id="healBtn" onclick="MD_heal()">🩹 Réparation interne massive</button><button class="b b6" id="fixBtn" onclick="MD_fixAll()">🛠️ Correctifs massifs</button><button class="b b4" onclick="MD_maint()">🩺 Vérifier + amplifier</button><button class="b b3" onclick="MD_repair()">🛠️ Réparer la base</button></div>
+<div id="healReport" style="margin-top:10px"></div></div>
 <div class="pn"><h4>🩺 Auto-vérification massive</h4>
 <div class="chkhead"><div>Score global</div><div id="chkScore">—</div></div>
 <div id="check" class="al ai">Lancez la vérification.</div>
-<div class="rw"><button class="b b1" id="chkRun" onclick="MD_check()">🔍 Vérifier maintenant</button><button class="b b2" id="chkExp" onclick="MD_checkExp()">⬇ Exporter rapport</button><button class="b b3" id="chkFix" onclick="MD_checkFix()">🛠️ Corriger automatiquement</button><button class="b b4" onclick="MD_maint()">🩺 Vérifier + amplifier</button><button class="b b3" onclick="MD_repair()">🛠️ Réparer la base</button></div>
+<div class="rw"><button class="b b1" id="chkRun" onclick="MD_check()">🔍 Vérifier maintenant</button><button class="b b2" id="chkExp" onclick="MD_checkExp()">⬇ Exporter rapport</button><button class="b b3" id="chkFix" onclick="MD_checkFix()">🛠️ Corriger automatiquement</button></div>
 <div id="checkDetail" style="margin-top:11px"></div></div>
 <div class="pn adm hide"><h4>📤 Import / Export (admin)</h4>
 <div class="rw"><button class="b b2" onclick="MD_expJson()">Export JSON</button><button class="b b2" onclick="MD_expCsv()">Export motorisations CSV</button></div>
@@ -379,7 +383,16 @@ textarea{resize:vertical;line-height:1.5}
 
 <div id="admSec" class="sec adm hide">
 <h2>👥 Supervision</h2><div id="admStats"></div>
-<div class="pn"><h4>📡 Diffusion</h4><p id="pubRev" class="mut sm"></p><button class="b b1" onclick="MD_pubPrompt()">📡 Diffuser</button></div>
+<div class="pn"><h4>💾 Sauvegarde locale (admin)</h4>
+<label class="sw"><input type="checkbox" id="bakAuto"> Sauvegarde locale automatique (toutes les 5 min)</label>
+<div class="rw"><button class="b b1" id="bakSave" onclick="MD_backupSave(true)">💾 Sauvegarde locale maintenant</button><button class="b b4" id="bakRestore" onclick="MD_backupRestore()">♻️ Restaurer la sauvegarde</button></div>
+<div id="bakInfo" class="mut sm" style="margin-top:8px"></div></div>
+<div class="pn"><h4>📡 Diffusion temps réel aux tiers</h4>
+<label class="sw"><input type="checkbox" id="liveOn" onchange="MD_setLive(this.checked)"> Diffusion temps réel (Firebase + canal local + stockage)</label>
+<div class="rw"><button class="b b1" onclick="MD_livePublish('Publication manuelle')">📤 Publier maintenant</button><button class="b b4" onclick="liveStartListen();toast('🔁 Écoute temps réel relancée')">🔁 Relancer l'écoute</button><button class="b b6" onclick="MD_pubPrompt()">📡 Diffusion classique (rév)</button></div>
+<div id="liveStatus" style="margin:8px 0"></div>
+<div id="liveLog" class="pn"></div></div>
+<div class="pn"><h4>📡 Révision diffusée (classique)</h4><p id="pubRev" class="mut sm"></p></div>
 <div class="pn"><h4>🧑‍🤝‍🧑 Tiers</h4><div id="tiers"></div></div>
 </div>
 </div>
